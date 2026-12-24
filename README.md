@@ -120,6 +120,22 @@ flutter build apk --release
 flutter build windows --release
 ```
 
+### Installateurs (releases GitHub)
+
+Les releases GitHub contiennent Windows (`.exe` avec choix du dossier et de la langue, `.zip` portable) et Linux x86_64 et ARM 64 (`.deb`, `.rpm`, `.AppImage`, `.sh`, `portable.tar.gz`).
+
+Le fichier `...-installer.sh` est un installateur interactif tout-en-un. Il contient tous les fichiers et vérifie l'architecture de la machine (x86_64 ou ARM 64). Il détecte la famille de la distribution et affiche un menu :
+
+- **Debian et dérivés** (Debian, Ubuntu, Mint…) : `.deb`, `AppImage` ou `code source`.
+- **Red Hat / Fedora et dérivés** (RHEL, Rocky, AlmaLinux, SUSE…) : `.rpm`, `AppImage` ou `code source`.
+- **Autres** (Arch, Alpine…) : `AppImage` ou `code source`.
+
+- `.deb` / `.rpm` : installation système (dossier `/opt/turquoisemind`), droits administrateur demandés.
+- `AppImage` : copie dans le dossier choisi (défaut `~/Applications`), raccourci menu et commande `turquoisemind`.
+- `code source` : vérifie les outils de compilation (clang, cmake, ninja, GTK 3) et affiche la commande pour les installer s'ils manquent. Utilise Flutter s'il est installé, sinon propose de le télécharger (internet requis). Compile puis installe dans le dossier choisi.
+
+La langue du raccourci (7 langues) et le dossier d'installation sont demandés. Options : `--method`, `--dir`, `--lang`, `--no-desktop`, `--yes`, `--uninstall`.
+
 ## 🏗️ Architecture
 
 Gestion d'état avec **Provider** (`ChangeNotifier`). Chaque grande fonction a son « manager » indépendant, injecté au démarrage dans `main.dart`.

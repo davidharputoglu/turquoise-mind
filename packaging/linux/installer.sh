@@ -85,7 +85,7 @@ is_supported_lang() {
 
 # Messages de l'installateur dans les 7 langues de l'application.
 msg() {
-  local key="$1" arg="${2:-}"
+  local key="$1" arg="${2:-}" arg2="${3:-}"
   case "$LANG_CHOICE" in
     fr) case "$key" in
       title)                echo "Installation de TurquoiseMind $VERSION ($ARCH)" ;;
@@ -129,6 +129,7 @@ msg() {
       source_building)      echo "Compilation en cours, cela peut prendre plusieurs minutes..." ;;
       source_build_failed)  echo "La compilation a échoué." ;;
       download_tool_missing) echo "curl ou wget est nécessaire pour télécharger Flutter." ;;
+      arch_mismatch)        printf "Ce fichier est prévu pour l'architecture %s, mais votre machine est en %s.\n" "$arg" "$arg2" ;;
     esac ;;
     en) case "$key" in
       title)                echo "Installing TurquoiseMind $VERSION ($ARCH)" ;;
@@ -172,6 +173,7 @@ msg() {
       source_building)      echo "Building, this may take several minutes..." ;;
       source_build_failed)  echo "The build failed." ;;
       download_tool_missing) echo "curl or wget is required to download Flutter." ;;
+      arch_mismatch)        printf "This file is built for architecture %s, but your machine is %s.\n" "$arg" "$arg2" ;;
     esac ;;
     tr) case "$key" in
       title)                echo "TurquoiseMind $VERSION ($ARCH) kurulumu" ;;
@@ -215,6 +217,7 @@ msg() {
       source_building)      echo "Derleniyor, bu birkaç dakika sürebilir..." ;;
       source_build_failed)  echo "Derleme başarısız oldu." ;;
       download_tool_missing) echo "Flutter indirmek için curl veya wget gerekir." ;;
+      arch_mismatch)        printf "Bu dosya %s mimarisi için hazırlandı, ancak makineniz %s.\n" "$arg" "$arg2" ;;
     esac ;;
     es) case "$key" in
       title)                echo "Instalación de TurquoiseMind $VERSION ($ARCH)" ;;
@@ -258,6 +261,7 @@ msg() {
       source_building)      echo "Compilando, puede tardar varios minutos..." ;;
       source_build_failed)  echo "La compilación ha fallado." ;;
       download_tool_missing) echo "Se necesita curl o wget para descargar Flutter." ;;
+      arch_mismatch)        printf "Este archivo es para la arquitectura %s, pero su máquina es %s.\n" "$arg" "$arg2" ;;
     esac ;;
     pt) case "$key" in
       title)                echo "Instalação do TurquoiseMind $VERSION ($ARCH)" ;;
@@ -301,6 +305,7 @@ msg() {
       source_building)      echo "Compilando, isso pode levar vários minutos..." ;;
       source_build_failed)  echo "A compilação falhou." ;;
       download_tool_missing) echo "curl ou wget é necessário para baixar o Flutter." ;;
+      arch_mismatch)        printf "Este arquivo é para a arquitetura %s, mas sua máquina é %s.\n" "$arg" "$arg2" ;;
     esac ;;
     it) case "$key" in
       title)                echo "Installazione di TurquoiseMind $VERSION ($ARCH)" ;;
@@ -344,6 +349,7 @@ msg() {
       source_building)      echo "Compilazione in corso, può richiedere diversi minuti..." ;;
       source_build_failed)  echo "La compilazione non è riuscita." ;;
       download_tool_missing) echo "Serve curl o wget per scaricare Flutter." ;;
+      arch_mismatch)        printf "Questo file è per l'architettura %s, ma la tua macchina è %s.\n" "$arg" "$arg2" ;;
     esac ;;
     ar) case "$key" in
       title)                echo "تثبيت TurquoiseMind $VERSION ($ARCH)" ;;
@@ -387,6 +393,7 @@ msg() {
       source_building)      echo "جارٍ البناء، قد يستغرق عدة دقائق..." ;;
       source_build_failed)  echo "فشل البناء." ;;
       download_tool_missing) echo "يجب توفّر curl أو wget لتنزيل Flutter." ;;
+      arch_mismatch)        printf "هذا الملف مخصص لمعمارية %s، لكن جهازك يعمل بمعمارية %s.\n" "$arg" "$arg2" ;;
     esac ;;
   esac
 }
@@ -578,6 +585,29 @@ require_root() {
   msg need_root >&2
   exit 1
 }
+
+# ------------------------- Contrôle d'architecture -------------------------
+
+# Le script contient des binaires pour une seule architecture (celle du
+# fichier). Refuse de continuer si la machine n'est pas compatible.
+MACHINE_ARCH="$(uname -m)"
+case "$MACHINE_ARCH" in
+  x86_64|amd64)  MACHINE_FAMILY="x64" ;;
+  aarch64|arm64) MACHINE_FAMILY="arm64" ;;
+  *)             MACHINE_FAMILY="$MACHINE_ARCH" ;;
+esac
+if [ "$MACHINE_FAMILY" != "$ARCH" ]; then
+  case "$ARCH" in
+    x64)   EXPECTED_LABEL="x86_64 (x64)" ;;
+    arm64) EXPECTED_LABEL="aarch64 (arm64)" ;;
+    *)     EXPECTED_LABEL="$ARCH" ;;
+  esac
+  if [ -z "$LANG_CHOICE" ] || ! is_supported_lang "$LANG_CHOICE"; then
+    LANG_CHOICE="$(detect_lang)"
+  fi
+  msg arch_mismatch "$EXPECTED_LABEL" "$MACHINE_ARCH" >&2
+  exit 1
+fi
 
 # ------------------------------ Désinstallation ------------------------------
 

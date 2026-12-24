@@ -233,6 +233,7 @@ jobs:
             - `.deb`, `.rpm` — paquets système (installation dans `/opt/turquoisemind`, commande `turquoisemind`)
             - `.AppImage` — exécutable unique
             - `...-installer.sh` — installateur interactif tout-en-un : choisit `.deb` / `.rpm` / `.AppImage` / `code source (compilation)` selon la distribution, avec dossier d'installation et langue au choix. Le `.sh` contient tous les fichiers nécessaires.
+            - `...-portable.tar.gz` — version portable (dossier à décompresser, sans installation)
 
             ### Linux ARM 64 (Raspberry Pi 3 et plus, système 64 bits)
             - `.deb`, `.rpm`, `.AppImage`, `...-installer.sh`, `...-portable.tar.gz`
