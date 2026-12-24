@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "packaging/linux/installer.sh", "source_sha": "f5727ed0491d0a694fade0e44e12e92252325308", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T11:58:02Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "packaging/linux/installer.sh", "source_sha": "63e1e45b976c03c6fe076b44251bc731bc03c96a", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T17:22:44Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,12 +6,12 @@
 {
   "doc_type": "file_overview",
   "file_path": "packaging/linux/installer.sh",
-  "source_hash": "0a1d0ef5f852b56aefef078990aca659543124f86abdc41f2cb246a0bc63237e",
-  "last_updated": "2026-12-24T11:58:01.904526+00:00",
-  "git_sha": "f5727ed0491d0a694fade0e44e12e92252325308",
-  "tokens_used": 3016,
-  "complexity_score": 4,
-  "estimated_review_time_minutes": 23,
+  "source_hash": "434d038e5eaaa665de3f612ee8707268bcecaa17605f88c34a40e01322be8e72",
+  "last_updated": "2026-12-24T17:22:43.334518+00:00",
+  "git_sha": "63e1e45b976c03c6fe076b44251bc731bc03c96a",
+  "tokens_used": 2955,
+  "complexity_score": 6,
+  "estimated_review_time_minutes": 55,
   "external_dependencies": []
 }
 ```
@@ -26,7 +26,7 @@
 
 > **File:** `packaging/linux/installer.sh`
 
-![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 23min](https://img.shields.io/badge/Review_Time-23min-blue)
+![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 55min](https://img.shields.io/badge/Review_Time-55min-blue)
 
 ## 📑 Table of Contents
 
@@ -40,9 +40,7 @@
 
 ## Overview
 
-This file is a POSIX-style Bash installer script for the TurquoiseMind application targeting Linux (x86_64 and arm64). It parses command-line options to install or uninstall the application, pick an installation directory, set a language for desktop shortcut text, and optionally suppress desktop shortcut creation. The script is written to run non-interactively when requested (--yes), and it embeds or expects an application payload appended after a marker line for unpacking and installation.
-
-The script includes language detection and a multi-language message catalog implemented in-shell (French, English, Turkish, Spanish, Portuguese, Italian, Arabic), providing localized prompts and status messages. It enforces safe shell execution (set -euo pipefail) and uses standard shell constructs (while/case) for argument parsing and internal functions to validate language choices and produce localized output during install/uninstall flows.
+This shell script is a single-file Linux installer for the TurquoiseMind application that supports both x86_64 and ARM64 (aarch64) architectures and targets multiple Linux distributions. It embeds release artifacts (packages for x86_64 and ARM64, AppImages and source archive) after a payload marker and, when executed, detects the host architecture and distribution family, checks for required system libraries and tools, and drives an interactive or non-interactive installation flow. The installer offers system package installation (.deb/.rpm), a user-local installation mode, AppImage deployment, and building from source (including downloading Flutter when necessary), and it also supports uninstallation and several command-line options for automation.
 
 ## Dependencies
 
@@ -54,19 +52,20 @@ This file is part of the **linux** directory. View the [directory index](./READM
 
 ## Architecture Notes
 
-- POSIX/Bash script with strict mode enabled (set -euo pipefail)
-- Command-line argument parsing using a while loop with case dispatch
-- Simple in-script internationalization: msg(key) selects language variants via case statements
-- Language detection from LANG/LC_ALL/LC_MESSAGES environment variables
-- Installer embeds application payload after a marker in the same file for distribution
+- POSIX-style argument parsing using a while loop and case statements.
+- Centralized localization: msg() selects language-specific strings based on LANG_CHOICE with support for multiple languages.
+- Defensive shell settings enabled (set -euo pipefail) to fail fast on errors and unset variables.
+- Runtime detection of locale, architecture and distribution family to adjust behavior and available installation methods.
+- Installer carries an embedded payload that contains architecture- and distro-targeted artifacts after a specific marker.
 - Documentation generated from raw source — no structural extractor was available for this language; descriptions may be less reliable.
 
 ## Maintenance Notes
 
-- Parse command-line options to control installation directory, language, desktop shortcut creation, unattended mode, and uninstallation.
-- Detect the user's preferred language from environment variables and validate it against the supported language list.
-- Provide localized user-facing messages through an in-script message function covering prompts, status updates, and error text.
-- Act as a self-contained installer that expects the packaged application payload to be appended to the script for extraction and deployment.
+- Parse command-line options to choose installation method, target directory, language, desktop shortcut behavior, and uninstall mode.
+- Detect system language, architecture and distribution family to determine available installation formats and localized messages.
+- Provide multilingual user-facing messages through a centralized msg() function to guide interactive prompts and inform about progress, errors and next steps.
+- Handle installation flows for system packages (.deb/.rpm), user-directory installs, AppImage deployment, and source compilation (including Flutter download), as well as uninstallation.
+- Embed and extract a payload containing platform-specific artifacts (x64/, arm64/, source/, icon.png) following a payload marker in the script.
 
 ---
 
