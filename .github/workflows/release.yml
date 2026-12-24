@@ -1,0 +1,284 @@
+name: Release installers
+
+# Déclenchement :
+#  - en poussant un tag de version (ex. v0.1.0) : construit tout et publie
+#    une release GitHub avec les fichiers d'installation ;
+#  - manuellement (Actions > Release installers > Run workflow) : même
+#    chose avec la version saisie, ou sans publier la release si la case
+#    « publish » est décochée.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version à générer (sans le v), ex. 0.1.0'
+        required: true
+        default: '0.1.0'
+      publish:
+        description: 'Publier une release GitHub avec les fichiers'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# Une seule exécution par tag / lancement manuel.
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.version || '' }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  prepare:
+    name: Préparer la version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - name: Calculer la version et la publication
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            PUBLISH="true"
+          else
+            VERSION="${{ inputs.version }}"
+            PUBLISH="${{ inputs.publish }}"
+          fi
+          VERSION="$(printf '%s' "$VERSION" | tr -d '[:space:]')"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$'; then
+            echo "Version invalide : '$VERSION' (attendu : x.y.z)" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Version : $VERSION — publication de la release : $PUBLISH"
+
+  windows:
+    name: Windows (.exe installateur + portable)
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances Flutter
+        run: flutter pub get
+
+      - name: Compiler l'application Windows
+        run: flutter build windows --release
+
+      - name: Installer Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Construire l'installateur .exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $iscc = $null
+          $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+          if ($cmd) { $iscc = $cmd.Source }
+          if (-not $iscc) {
+            $candidate = Join-Path "${env:ProgramFiles(x86)}" "Inno Setup 6\ISCC.exe"
+            if (Test-Path $candidate) { $iscc = $candidate }
+          }
+          if (-not $iscc) { throw "ISCC.exe (Inno Setup) introuvable" }
+          & $iscc "/DMyAppVersion=${{ needs.prepare.outputs.version }}" "windows\installer\turquoisemind.iss"
+
+      - name: Version portable (.zip)
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" `
+            -DestinationPath "dist\TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-portable.zip"
+
+      - name: Publier les fichiers Windows comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+
+  linux-x64:
+    name: Linux x86_64 (.deb, .rpm, .AppImage, portable, sources)
+    needs: prepare
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils de compilation Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev rpm
+
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances Flutter
+        run: flutter pub get
+
+      - name: Compiler l'application Linux
+        run: flutter build linux --release
+
+      - name: Construire les paquets Linux
+        run: |
+          packaging/linux/package.sh \
+            --arch x64 \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --bundle build/linux/x64/release/bundle \
+            --out dist \
+            --with-source
+
+      - name: Archive du code source (.zip)
+        run: |
+          set -euo pipefail
+          V="${{ needs.prepare.outputs.version }}"
+          git archive --format=zip --prefix="TurquoiseMind-$V/" \
+            -o "dist/TurquoiseMind-$V-source.zip" HEAD
+
+      - name: Publier les fichiers Linux x86_64 comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: dist/*
+          if-no-files-found: error
+
+  linux-arm64:
+    name: Linux ARM 64 (Raspberry Pi 3+, .deb, .rpm, .AppImage)
+    needs: prepare
+    # Serveur ARM 64 natif de GitHub (disponible pour les dépôts publics).
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils de compilation Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev rpm
+
+      # Flutter ne publie pas d'archive SDK Linux ARM 64 : on passe par Git.
+      - name: Installer Flutter (ARM 64)
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Dépendances Flutter
+        run: |
+          flutter config --enable-linux-desktop
+          flutter pub get
+
+      - name: Compiler l'application Linux (ARM 64)
+        run: flutter build linux --release
+
+      - name: Construire les paquets Linux ARM 64
+        run: |
+          packaging/linux/package.sh \
+            --arch arm64 \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --bundle build/linux/arm64/release/bundle \
+            --out dist
+
+      - name: Publier les fichiers Linux ARM 64 comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64
+          path: dist/*
+          if-no-files-found: error
+
+  installer:
+    name: Installateur Linux universel (.sh x86_64 + ARM 64)
+    needs: [prepare, linux-x64, linux-arm64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les paquets Linux x86_64
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: dist/x64
+
+      - name: Récupérer les paquets Linux ARM 64
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm64
+          path: dist/arm64
+
+      - name: Assembler l'installateur universel
+        run: |
+          packaging/linux/make-installer.sh \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --flutter-version "${{ env.FLUTTER_VERSION }}" \
+            --x64 dist/x64 \
+            --arm64 dist/arm64 \
+            --source "dist/x64/TurquoiseMind-${{ needs.prepare.outputs.version }}-source.tar.gz" \
+            --out dist/installer
+
+      - name: Publier l'installateur universel comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installer
+          path: dist/installer/*
+          if-no-files-found: error
+
+  release:
+    name: Publier la release GitHub
+    needs: [prepare, windows, linux-x64, linux-arm64, installer]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer tous les fichiers
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Lister les fichiers de la release
+        run: ls -lh dist
+
+      - name: Créer la release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          name: TurquoiseMind v${{ needs.prepare.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ## TurquoiseMind v${{ needs.prepare.outputs.version }}
+
+            ### Windows (x64)
+            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-setup.exe` — installateur (choix du dossier et de la langue)
+            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-portable.zip` — version portable
+
+            ### Linux — installateur universel (x86_64 et ARM 64)
+            - `TurquoiseMind-...-linux-installer.sh` — un seul fichier pour toutes les distributions et les deux architectures. Il contient le `.deb`, le `.rpm`, l'AppImage et le code source. Il détecte la distribution (Debian, Red Hat, autre) et les bibliothèques système (GTK 3, OpenGL/EGL, X11 ou Wayland), puis propose le format, le dossier d'installation et la langue.
+
+            ### Linux x86_64
+            - `.deb`, `.rpm` — paquets système (installation dans `/opt/turquoisemind`, commande `turquoisemind`)
+            - `.AppImage` — exécutable unique
+            - `...-portable.tar.gz` — version portable (dossier à décompresser, sans installation)
+
+            ### Linux ARM 64 (Raspberry Pi 3 et plus, système 64 bits)
+            - `.deb`, `.rpm`, `.AppImage`, `...-portable.tar.gz`
+
+            ### Code source
+            - `TurquoiseMind-...-source.tar.gz` et `.zip`
+
+            > Les fichiers ne sont pas signés : Windows peut afficher un avertissement SmartScreen.
+          files: dist/*

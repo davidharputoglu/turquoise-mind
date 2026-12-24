@@ -81,9 +81,24 @@ class AppThemes {
     );
   }
 
+  static ThemeData _seedTheme(Color seed, {bool dark = false}) {
+    final brightness = dark ? Brightness.dark : Brightness.light;
+    return buildThemeData(
+      ColorPalette.fromSeed(seed, brightness: brightness),
+      brightness: brightness,
+    );
+  }
+
   static ThemeData themeFor(AppThemeType type, {ColorPalette? customPalette}) {
     switch (type) {
       case AppThemeType.turquoise: return buildThemeData(turquoisePalette, brightness: Brightness.light);
+      case AppThemeType.aquamarine: return _seedTheme(const Color(0xFF0EA5C6));
+      case AppThemeType.emerald: return _seedTheme(const Color(0xFF059669));
+      case AppThemeType.amethyst: return _seedTheme(const Color(0xFF7C3AED));
+      case AppThemeType.ruby: return _seedTheme(const Color(0xFFDC2626));
+      case AppThemeType.sapphire: return _seedTheme(const Color(0xFF2563EB));
+      case AppThemeType.topaz: return _seedTheme(const Color(0xFFD97706));
+      case AppThemeType.onyx: return _seedTheme(const Color(0xFF52525B), dark: true);
       case AppThemeType.dark: return buildThemeData(darkPalette, brightness: Brightness.dark);
       case AppThemeType.amoled: return buildThemeData(amoledPalette, brightness: Brightness.dark);
       case AppThemeType.custom:

@@ -3,7 +3,7 @@
 # 🧩 TurquoiseMind
 
 **Un jeu de puzzle multiplateforme aux couleurs de l'héritage turcique.**
-Sudoku, Mots Croisés, runes Göktürk, drapeaux des 16 grands empires turcs — en 7 langues.
+Sudoku, Mots Croisés, runes Göktürk, drapeaux des 16 grands empires turcs et de la Turquie — en 7 langues.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.41.6-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.11-0175C2?logo=dart&logoColor=white)
@@ -43,20 +43,26 @@ Tout fonctionne **hors ligne** et **en local** : aucun compte, aucun traceur, au
 |---|---|---|
 | **Sudoku** | ✅ Jouable | 4 niveaux (Facile → Expert), génération avec **solution unique garantie**, notes au crayon, annulation, mise en évidence des lignes/colonnes/blocs et des chiffres identiques, détection des erreurs en temps réel, pause, score |
 | **Mots Croisés** | ✅ Jouable | Grilles chargées depuis des fichiers JSON (3 grilles en français), liste d'indices, clavier physique (desktop) et clavier virtuel (Android), score |
+| **Taquin** | ✅ Jouable | Grilles 3×3 (facile) et 4×4 (difficile), mélange toujours résoluble, compteur de coups, pause, score (bonus de rapidité, pénalité par coup) |
+| **Memory** | ✅ Jouable | 6 paires (facile) ou 8 paires (moyen), 8 symboles de cartes, deux cartes retournées face visible un court instant, compteur d'essais, pause, score |
+| **4 en ligne** | ✅ Jouable | Grille 7×6, contre l'ordinateur ou à deux joueurs sur le même écran, détection des alignements de 4 (horizontal, vertical, diagonal), match nul, score |
+| **Pendu** | ✅ Jouable | 6 essais, mot tiré au hasard parmi 15 mots par langue (7 langues, clavier adapté à chaque alphabet dont l'arabe et le turc), lettres trouvées et lettres manquées affichées, pause, score |
 | **Mahjong** | 🚧 À venir | Écran « bientôt disponible » |
 
-Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et reprendre plus tard.
+Tous les jeux jouables proposent l'option **Style runique** : le score de la partie terminée compte alors pour le Highscore Runique et débloque les thèmes de runes.
+
+Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et reprendre plus tard, jeu par jeu. Chaque jeu a son bouton « Reprendre la partie en cours », son minuteur, sa pause et son bouton « Rejouer ».
 
 ### Identité turcique
 
 - **Runes turciques anciennes** (bloc Unicode *Old Turkic*, police *Noto Sans Old Turkic*) utilisées en décor.
 - **Filigrane runique** configurable : le texte saisi est translittéré en runes et affiché en arrière-plan. Certains mots sont obligatoires et non supprimables.
-- **16 thèmes de runes** basés sur les « 16 grands empires turcs », chacun avec son **drapeau**, à débloquer en jouant (nombre de parties ou score atteint) — des Huns jusqu'aux Ottomans, thème ultime.
+- **17 thèmes de runes** : les 16 thèmes basés sur les « 16 grands empires turcs », chacun avec son **drapeau**, à débloquer en jouant (nombre de parties ou score atteint) — des Huns jusqu'aux Ottomans, thème ultime — plus le thème **Turquie** (drapeau turc, toujours débloqué).
 - **Highscore runique** local, tous jeux confondus (parties jouées en « style runique »).
 
 ### Personnalisation et accessibilité
 
-- **4 thèmes visuels** : Turquoise (défaut), Sombre, Noir AMOLED, Personnalisé (palette générée depuis une couleur de base, sauvegardée en JSON).
+- **11 thèmes visuels** : Turquoise (défaut), Aigue-marine, Émeraude, Améthyste, Rubis, Saphir, Topaze, Onyx, Sombre, Noir AMOLED, Personnalisé (palette générée depuis une couleur de base, sauvegardée en JSON).
 - **7 langues** : français (défaut), anglais, turc, espagnol, portugais, italien et **arabe avec affichage de droite à gauche (RTL)**.
 - Interface adaptée au tactile (zones de 48 dp minimum) et à la souris/clavier.
 
@@ -78,9 +84,11 @@ Microsoft Azure Translator · Google Cloud Translate · DeepL · Yandex Cloud ·
 
 - Le **Mahjong** n'est pas encore développé.
 - Les Mots Croisés n'ont des grilles qu'en **français** ; dans les autres langues, ces grilles sont proposées en repli. Le clavier virtuel ne couvre que A–Z.
-- Le **barème de score** est provisoire et sera recalibré quand tous les jeux auront leur propre scoring (les seuils de déblocage des thèmes de runes en dépendent).
+- Le **Pendu** n'a que 15 mots par langue, sans indices ni dessin de pendu.
+- L'ordinateur du **4 en ligne** est simple : il gagne s'il peut, bloque un alignement de 3, sinon joue au centre.
+- Les **barèmes de score** (bonus de rapidité, pénalités) sont provisoires et seront recalibrés quand tous les jeux seront en place (les seuils de déblocage des thèmes de runes en dépendent).
 - Testé pour l'instant **uniquement sous Linux (Fedora)**. Les builds Android et Windows n'ont pas encore été validés.
-- Pas de tests automatisés pour le moment.
+- Tests automatisés limités à la logique des 4 nouveaux jeux (`test/new_games_logic_test.dart`, 13 tests). Pas de tests d'interface.
 
 ## 🚀 Installation et lancement
 
@@ -112,6 +120,24 @@ flutter build apk --release
 flutter build windows --release
 ```
 
+### Installateurs (releases GitHub)
+
+Les releases GitHub contiennent Windows (`.exe` avec choix du dossier et de la langue, `.zip` portable) et Linux x86_64 et ARM 64 (`.deb`, `.rpm`, `.AppImage`, `portable.tar.gz`), plus un installateur universel.
+
+Le fichier `TurquoiseMind-...-linux-installer.sh` est un seul fichier pour toutes les distributions et les deux architectures : **x86_64** et **ARM 64** (aarch64 : Raspberry Pi 3 et plus, avec un système 64 bits). Les autres architectures (ARM 32 bits, etc.) sont refusées avec un message clair. Il contient tous les fichiers (paquets, AppImage, code source). Il détecte la famille de la distribution et affiche un menu :
+
+- **Debian et dérivés** (Debian, Ubuntu, Mint…) : `.deb`, `AppImage` ou `code source`.
+- **Red Hat / Fedora et dérivés** (RHEL, Rocky, AlmaLinux, SUSE…) : `.rpm`, `AppImage` ou `code source`.
+- **Autres** (Arch, Alpine…) : `AppImage` ou `code source`.
+
+- `.deb` / `.rpm` : installation système (dossier `/opt/turquoisemind`), droits administrateur demandés.
+- `AppImage` : copie dans le dossier choisi (défaut `~/Applications`), raccourci menu et commande `turquoisemind`.
+- `code source` : vérifie les outils de compilation (clang, cmake, ninja, GTK 3) et affiche la commande pour les installer s'ils manquent. Utilise Flutter s'il est installé, sinon propose de le télécharger (internet requis). Compile puis installe dans le dossier choisi.
+
+La langue du raccourci (7 langues) et le dossier d'installation sont demandés. Options : `--method`, `--dir`, `--lang`, `--no-desktop`, `--yes`, `--uninstall`.
+
+Avant d'installer, le `.sh` vérifie aussi les bibliothèques système nécessaires au démarrage : GTK 3 (et ses dépendances), OpenGL/EGL, et X11 ou Wayland selon la session graphique. Si une bibliothèque manque, il affiche son nom et la commande pour l'installer (`apt-get` ou `dnf`). Pour `AppImage` et `code source`, il s'arrête et demande de relancer après installation. Pour `.deb` et `.rpm`, il prévient et continue : le gestionnaire de paquets installe les dépendances.
+
 ## 🏗️ Architecture
 
 Gestion d'état avec **Provider** (`ChangeNotifier`). Chaque grande fonction a son « manager » indépendant, injecté au démarrage dans `main.dart`.
@@ -120,18 +146,24 @@ Gestion d'état avec **Provider** (`ChangeNotifier`). Chaque grande fonction a s
 lib/
 ├── main.dart                     # point d'entrée, providers, MaterialApp (locale + RTL)
 ├── config/                       # managers (état + persistance)
-│   ├── theme/                    # ThemeManager, 4 thèmes, palette personnalisée
+│   ├── theme/                    # ThemeManager, 11 thèmes, palette personnalisée
 │   ├── localization/             # LocalizationManager (JSON → clés pointées, t())
 │   ├── watermark/                # phrases du filigrane (obligatoires + libres)
 │   ├── translation/              # TranslationManager (fournisseurs de traduction)
 │   ├── rune_themes/              # progression, déblocage, highscore runique
 │   ├── sudoku/                   # contrôleur de partie Sudoku
-│   └── crossword/                # contrôleur de partie Mots Croisés
+│   ├── crossword/                # contrôleur de partie Mots Croisés
+│   ├── common/                   # base commune des jeux simples (minuteur, pause, sauvegarde, score)
+│   ├── taquin/                   # contrôleur de partie Taquin
+│   ├── memory/                   # contrôleur de partie Memory
+│   ├── connect4/                 # contrôleur de partie 4 en ligne (dont l'ordinateur)
+│   └── hangman/                  # contrôleur de partie Pendu
 ├── models/                       # modèles de données
-├── services/                     # solveur/générateur Sudoku, clients de traduction,
-│                                 # translittération en runes, stockage local
-├── screens/                      # main_menu, settings, legal, sudoku, crossword, mahjong
-└── widgets/                      # filigrane runique, drapeaux, séparateurs
+├── services/                     # solveur/générateur Sudoku, banque de mots du Pendu,
+│                                 # clients de traduction, translittération en runes, stockage local
+├── screens/                      # main_menu, settings, legal, sudoku, crossword, mahjong,
+│                                 # taquin, memory, connect4, hangman, common
+└── widgets/                      # filigrane runique, drapeaux, séparateurs, dialogues de jeu communes
 assets/
 ├── l10n/                         # fr, en, tr, es, pt, ar, it (.json)
 ├── crossword_levels/             # grilles de mots croisés (.json)
@@ -146,6 +178,10 @@ assets/
 ### Ajouter ou modifier une traduction
 
 Les textes sont dans `assets/l10n/<code>.json`, en sections imbriquées (`{"theme": {"dark": "Sombre"}}`), appelés dans le code par `t('theme.dark')`. Toute nouvelle clé doit exister **dans les 7 fichiers**. Une clé introuvable s'affiche telle quelle plutôt que de faire planter l'application.
+
+### Ajouter un mot au Pendu
+
+Les mots sont dans `lib/services/hangman/hangman_words.dart`, en majuscules, sans espaces ni accents. Chaque lettre du mot doit exister dans l'alphabet de sa langue (même fichier), sinon elle ne pourra pas être proposée au clavier.
 
 ### Ajouter une grille de mots croisés
 
@@ -171,11 +207,12 @@ Les mots s'écrivent en **majuscules, sans accents ni espaces**, et toute inters
 ## 🗺️ Feuille de route
 
 - [ ] Mahjong (formes de plateau, tuiles classiques / modernes / runiques)
+- [ ] Solitaire (Klondike) — textes déjà prêts dans les 7 langues
 - [ ] Effets sonores et musique
 - [ ] Davantage de grilles de mots croisés, dans les 7 langues
-- [ ] Autres jeux de réflexion (Memory, Pendu, Taquin, 4 en ligne…)
+- [ ] Davantage de mots pour le Pendu et un mode à indices
 - [ ] Export et validation Android / Windows
-- [ ] Recalibrage du barème de score
+- [ ] Recalibrage des barèmes de score
 
 ## 📚 Crédits et composants tiers
 
@@ -203,9 +240,9 @@ David HARPUTOGLU — kasparof57@gmail.com
 
 ## 🇬🇧 English summary
 
-**TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It currently features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave) and a **Crossword** mode (JSON-loaded grids, desktop keyboard + on-screen keyboard), with **Mahjong** coming soon.
+**TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave), **Crossword** (JSON-loaded grids, desktop keyboard + on-screen keyboard), **Sliding Puzzle** (Taquin, 3×3 and 4×4), **Memory** (6 or 8 pairs), **4 in a row** (Connect Four, vs computer or two players) and **Hangman** (6 attempts, 15 words per language), with **Mahjong** coming soon. Every game has a timer, pause, auto-save/resume and a score that counts toward the Rune Highscore when rune style is on.
 
-Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **16 unlockable rune themes** based on the "16 Great Turkic Empires", each with its flag. The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 4 visual themes.
+Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **17 rune themes**: the 16 themes based on the "16 Great Turkic Empires", each with its flag and unlockable by playing, plus the **Turkey** theme (Turkish flag, always unlocked). The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 11 visual themes (Turquoise, Aquamarine, Emerald, Amethyst, Ruby, Sapphire, Topaz, Onyx, Dark, Black AMOLED, Custom).
 
 Everything runs offline and locally — no account, no trackers, no ads. An optional online translation feature (disabled by default, bring-your-own API key) is the only feature that sends text to a third party.
 

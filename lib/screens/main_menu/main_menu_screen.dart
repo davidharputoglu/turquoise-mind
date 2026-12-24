@@ -3,10 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../../config/localization/localization_manager.dart';
 import '../../models/game_type.dart';
+import '../../screens/connect4/connect4_screen.dart';
 import '../../screens/crossword/crossword_screen.dart';
+import '../../screens/hangman/hangman_screen.dart';
 import '../../screens/mahjong/mahjong_placeholder_screen.dart';
+import '../../screens/memory/memory_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/sudoku/sudoku_screen.dart';
+import '../../screens/taquin/taquin_screen.dart';
 import '../../widgets/rune_divider.dart';
 import '../../widgets/rune_watermark_background.dart';
 
@@ -26,6 +30,18 @@ class MainMenuScreen extends StatelessWidget {
         break;
       case GameType.mahjong:
         screen = const MahjongPlaceholderScreen();
+        break;
+      case GameType.taquin:
+        screen = const TaquinScreen();
+        break;
+      case GameType.memory:
+        screen = const MemoryScreen();
+        break;
+      case GameType.connect4:
+        screen = const Connect4Screen();
+        break;
+      case GameType.hangman:
+        screen = const HangmanScreen();
         break;
     }
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -97,6 +113,30 @@ class MainMenuScreen extends StatelessWidget {
                       icon: Icons.view_module,
                       label: t(GameType.mahjong.translationKey),
                       onTap: () => _openGame(context, GameType.mahjong),
+                    ),
+                    const SizedBox(height: 12),
+                    _GameMenuButton(
+                      icon: Icons.widgets,
+                      label: t(GameType.taquin.translationKey),
+                      onTap: () => _openGame(context, GameType.taquin),
+                    ),
+                    const SizedBox(height: 12),
+                    _GameMenuButton(
+                      icon: Icons.style,
+                      label: t(GameType.memory.translationKey),
+                      onTap: () => _openGame(context, GameType.memory),
+                    ),
+                    const SizedBox(height: 12),
+                    _GameMenuButton(
+                      icon: Icons.view_column,
+                      label: t(GameType.connect4.translationKey),
+                      onTap: () => _openGame(context, GameType.connect4),
+                    ),
+                    const SizedBox(height: 12),
+                    _GameMenuButton(
+                      icon: Icons.text_fields,
+                      label: t(GameType.hangman.translationKey),
+                      onTap: () => _openGame(context, GameType.hangman),
                     ),
 
                     const SizedBox(height: 24),

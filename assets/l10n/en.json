@@ -4,7 +4,21 @@
   "cancel": "Cancel",
   "add": "Add",
   "delete": "Delete",
-  "close": "Close"
+  "close": "Close",
+  "play_again": "Play again",
+  "back_to_menu": "Back to menu",
+  "paused": "Paused",
+  "resume": "Resume",
+  "rune_mode": "Rune style",
+  "rune_mode_subtitle": "Counts toward the Rune Highscore",
+  "resume_saved_game": "Resume current game",
+  "or_new_game": "or new game",
+  "abandon_title": "New game?",
+  "abandon_message": "The current game will be lost.",
+  "abandon_confirm": "Start over",
+  "completed_time": "Time: {time}",
+  "completed_score": "Score: {score} points",
+  "start": "Play"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -13,6 +27,13 @@
  "theme": {
   "active_label": "Active theme: {name}",
   "turquoise": "Turquoise",
+  "aquamarine": "Aquamarine",
+  "emerald": "Emerald",
+  "amethyst": "Amethyst",
+  "ruby": "Ruby",
+  "sapphire": "Sapphire",
+  "topaz": "Topaz",
+  "onyx": "Onyx",
   "dark": "Dark",
   "amoled": "Black AMOLED",
   "custom": "Custom",
@@ -78,7 +99,15 @@
   "mahjong_desc": "Match and remove tile pairs",
   "solitaire": "Solitaire",
   "solitaire_desc": "Klondike — sort all 4 suits",
-  "settings": "Settings"
+  "settings": "Settings",
+  "taquin": "Sliding Puzzle",
+  "taquin_desc": "Put the tiles back in order",
+  "memory": "Memory",
+  "memory_desc": "Find the matching card pairs",
+  "connect4": "4 in a row",
+  "connect4_desc": "Line up 4 tokens",
+  "hangman": "Hangman",
+  "hangman_desc": "Guess the hidden word"
  },
  "rune_themes": {
   "title": "Rune themes",
@@ -90,6 +119,7 @@
   "unlock_by_completions": "Complete {count} rune games",
   "unlock_by_score": "Reach {score} points with runes",
   "theme_ottoman": "Ottoman",
+  "theme_turkey": "Turkey",
   "highscore_title": "Rune Highscore",
   "highscore_subtitle": "Best scores in Turkic style — all games",
   "highscore_empty": "No rune games completed yet.",
@@ -113,7 +143,11 @@
   "theme_khwarazmian": "Khwarazmians",
   "theme_golden_horde": "Golden Horde",
   "theme_timurid": "Timurids",
-  "theme_mughal": "Mughals"
+  "theme_mughal": "Mughals",
+  "highscore_game_taquin": "Sliding Puzzle",
+  "highscore_game_memory": "Memory",
+  "highscore_game_connect4": "4 in a row",
+  "highscore_game_hangman": "Hangman"
  },
  "game": {
   "back": "Back",
@@ -174,5 +208,41 @@
   "completed_title": "Puzzle complete!",
   "completed_time": "Time: {time}",
   "completed_score": "Score: {score} points"
+ },
+ "taquin": {
+  "choose_size": "Choose the size",
+  "size_3": "3 × 3 — Easy",
+  "size_4": "4 × 4 — Hard",
+  "moves": "{count} moves",
+  "completed_title": "Puzzle solved!",
+  "completed_moves": "Moves: {count}"
+ },
+ "memory": {
+  "choose_size": "Choose the size",
+  "size_6": "6 pairs — Easy",
+  "size_8": "8 pairs — Medium",
+  "pairs_found": "Pairs: {found}/{total}",
+  "attempts": "Attempts: {count}",
+  "completed_title": "All pairs found!"
+ },
+ "connect4": {
+  "choose_mode": "Choose the mode",
+  "mode_vs_ai": "Against the computer",
+  "mode_two_players": "Two players",
+  "player_one": "Player 1",
+  "player_two": "Player 2",
+  "ai_name": "Computer",
+  "turn": "{player}'s turn",
+  "win_title": "{player} wins!",
+  "draw_title": "Draw",
+  "moves": "Moves played: {count}"
+ },
+ "hangman": {
+  "attempts_left": "Attempts left: {count}",
+  "wrong_letters": "Missed letters: {letters}",
+  "no_wrong": "—",
+  "win_title": "Word found!",
+  "lose_title": "Game over!",
+  "word_was": "The word was: {word}"
  }
 }

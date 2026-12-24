@@ -33,10 +33,11 @@ class RuneTheme {
     this.isAlwaysUnlocked = false,
   });
 
-  /// Les 16 thèmes de runes de TurquoiseMind, basés sur les "16 grands
-  /// empires turcs" (16 Büyük Türk Devleti — liste reconnue et utilisée
-  /// par la Présidence de la République de Turquie), dans leur ordre
-  /// chronologique.
+  /// Les 17 thèmes de runes de TurquoiseMind : les 16 thèmes basés sur
+  /// les "16 grands empires turcs" (16 Büyük Türk Devleti — liste
+  /// reconnue et utilisée par la Présidence de la République de Turquie),
+  /// dans leur ordre chronologique, puis le thème "Turquie" (drapeau
+  /// actuel, toujours débloqué).
   ///
   /// ⚠️ Deux précisions historiques importantes :
   /// - Ce concept est d'origine nationaliste (introduit en 1969 par le
@@ -215,6 +216,18 @@ class RuneTheme {
       flagEmblem: FlagEmblem.crescentAndStar,
       unlockType: RuneUnlockType.scoreThreshold,
       threshold: 3500,
+    ),
+    // Drapeau actuel de la République de Turquie : rouge avec croissant
+    // et étoile blancs. Toujours débloqué.
+    RuneTheme(
+      id: 'turkey',
+      nameKey: 'rune_themes.theme_turkey',
+      glyphColor: Color(0xFFFFFFFF),
+      accentColor: Color(0xFFB0101C),
+      flagEmblem: FlagEmblem.crescentAndStar,
+      unlockType: RuneUnlockType.gamesPlayed,
+      threshold: 0,
+      isAlwaysUnlocked: true,
     ),
   ];
 }

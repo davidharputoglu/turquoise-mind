@@ -11,22 +11,27 @@ import '../models/rune_theme.dart';
 /// autre empire plus tard : il suffit de déposer le fichier correspondant.
 class EmpireEmblemBanner extends StatelessWidget {
   final RuneTheme theme;
-  final double height;
 
-  const EmpireEmblemBanner({super.key, required this.theme, this.height = 90});
+  /// Les images d'emblème font 996 × 499 (ratio 2:1).
+  static const double aspectRatio = 996 / 499;
+
+  const EmpireEmblemBanner({super.key, required this.theme});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.asset(
-          'assets/images/flags/${theme.id}_emblem.png',
-          height: height,
-          width: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.asset(
+            'assets/images/flags/${theme.id}_emblem.png',
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+          ),
         ),
       ),
     );

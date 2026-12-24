@@ -1,11 +1,11 @@
 {
-    "name": "turquoise_mind",
-    "short_name": "turquoise_mind",
+    "name": "TurquoiseMind",
+    "short_name": "TurquoiseMind",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Jeu de puzzle multiplateforme aux couleurs de l'héritage turcique : Sudoku, Mots Croisés, Taquin, Memory, 4 en ligne, Pendu, et bientôt Mahjong.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

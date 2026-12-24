@@ -1,0 +1,115 @@
+[Documentation Home](../../README.md) > [lib](../README.md) > [screens](./README.md) > **screens**
+
+---
+
+# 📁 screens
+
+> **Purpose:** Holds screen-level Flutter UI implementations and reusable screen components that provide the app's game and navigation user interfaces.
+> 
+
+![Organization: Feature Based](https://img.shields.io/badge/Organization-Feature_Based-blue)
+
+## 📑 Table of Contents
+
+
+- [Overview](#overview)
+- [Subdirectories](#subdirectories)
+- [Dependencies](#dependencies)
+- [Architecture Notes](#architecture-notes)
+
+---
+
+## Overview
+
+This directory groups the application's screen-level user interface code. At the root it exposes a set of feature-specific screen implementations (each placed in its own subdirectory) and a small set of reusable screen components (for example, a timed-game screen implementation under common/) that other game screens can reuse. Individual subdirectories contain the complete Flutter screen for a feature: e.g., the Connect 4 game screen, Memory game screen, Taquin (sliding puzzle) screen, Hangman screen, the main menu screen, and a Settings screen for user preferences.
+
+Each subdirectory is organized around a single screen or a small set of closely related screen widgets. The common/ subdirectory provides shared screen-level components such as a reusable timed-game screen implemented with Flutter and Provider that other game screens can compose. Together these subdirectories form the app's UI entry points for gameplay and navigation: main_menu provides the primary navigation entry, settings presents configurable preferences, and the game subdirectories implement the visual and interactive logic for individual games. This structure centralizes screen responsibilities so feature code, shared screen-level components, and navigation entry points are easy to find and maintain.
+
+
+### File Organization
+
+Screens are organized by feature: each game or UI area lives in its own subdirectory (e.g., connect4/, memory/, taquin/, hangman/, main_menu/, settings/). Shared screen-level components are placed in common/. This keeps feature screens self-contained while enabling reuse of cross-cutting screen widgets from common/. Root-level files are minimal; most implementations live inside their feature folders.
+
+## 📂 Subdirectories
+
+This directory contains the following subdirectories:
+
+### [📁 common](./common/README.md)
+
+**Purpose:** Holds shared screen-level UI components used across the app, specifically a reusable timed-game screen implementation.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 connect4](./connect4/README.md)
+
+**Purpose:** Contains the Flutter UI implementation for the Connect 4 game screen, providing the game entry point and gameplay flow for different play modes.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 hangman](./hangman/README.md)
+
+**Purpose:** Contains the Flutter UI screen implementation for the Hangman game, wiring the visual layout to controller-driven game flow with localization and theming.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 main_menu](./main_menu/README.md)
+
+**Purpose:** Houses the main menu screen implementation for the TurquoiseMind Flutter application, providing the primary UI entry point for the app's main navigation.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 memory](./memory/README.md)
+
+**Purpose:** Contains the UI implementation for the Memory (matching pairs) game screen used by the app.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 settings](./settings/README.md)
+
+**Purpose:** Contains the user-facing settings screen implementation used to present and manage the application's configurable preferences.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+
+### [📁 taquin](./taquin/README.md)
+
+**Purpose:** Contains the UI implementation for the Taquin (sliding puzzle) feature as a single Flutter screen.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
+---
+## Dependencies
+
+### External Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| `Flutter` | UI framework used by all screen implementations. |
+| `Provider` | State management used by shared screen components (notably the timed-game screen) and feature screens as described in the common/ overview. |
+
+## Architecture Notes
+
+- Feature-based organization: each screen or game lives in its own subdirectory to keep UI, assets, and screen-specific helpers colocated.
+- Shared screen-level components live in common/ to avoid duplication; the timed-game screen is an example of a reusable screen implementation that other games compose.
+
+---
+
+## Navigation
+
+**↑ Parent Directory:** [Go up](../README.md)
+**🔗 Related:** [common](./common/README.md) • [connect4](./connect4/README.md) • [hangman](./hangman/README.md) • [main_menu](./main_menu/README.md) • [memory](./memory/README.md)
+
+---
+
+*Generated by Woden Docbot*

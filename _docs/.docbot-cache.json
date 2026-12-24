@@ -1,0 +1,731 @@
+{
+  "entries": {
+    "android/app/build.gradle.kts": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "android/app/build.gradle.kts",
+        "functions": [],
+        "language": "Kotlin",
+        "overview": {
+          "key_responsibilities": [
+            "Apply and wire together the Android application Gradle plugin and the Flutter Gradle plugin for the app module.",
+            "Set Android module identifiers and SDK/NDK versions, including a compileSdk value computed from Flutter-provided configuration.",
+            "Configure Java and Kotlin compilation targets to JVM/Java 17 compatibility.",
+            "Provide default application settings (applicationId, minSdk, targetSdk, versionCode, versionName) by delegating to Flutter-supplied values.",
+            "Define the release build type and associate a signing configuration, and point the Gradle Flutter block to the project\u2019s Flutter source directory."
+          ],
+          "notable_patterns": [
+            "Kotlin DSL (build.gradle.kts) is used instead of Groovy for Gradle configuration",
+            "Build settings are bridged with Flutter-provided configuration values (flutter.compileSdkVersion, flutter.targetSdkVersion, flutter.versionCode, flutter.versionName, flutter.ndkVersion)",
+            "Explicit Java and Kotlin language/target compatibility set to version 17",
+            "Use of maxOf(...) to compute compileSdk dynamically"
+          ],
+          "summary": "This file is the Gradle Kotlin DSL build script for the Android application module of a Flutter project. It applies the Android application plugin and the Flutter Gradle plugin, configures the Android build namespace and SDK/NDK versions (including a compileSdk computed as the maximum of the Flutter-provided compileSdkVersion and 35), sets Java source and target compatibility to Java 17, and establishes defaultConfig values such as applicationId, minSdk, targetSdk, versionCode, and versionName using values surfaced from the Flutter configuration. The script also defines a release buildType that uses the debug signing configuration and configures Kotlin compiler options to target JVM 17. Finally, it declares the Flutter module source location relative to the project.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 724,
+        "tokens_output": 458
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:32Z",
+      "model": "gpt-5-mini",
+      "source_sha": "d1eea9cde04b2ffc66b53c68998a399a41581a4e"
+    },
+    "lib/config/common/timed_game_controller.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/config/common/timed_game_controller.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Maintain and update runtime state for a timed game: elapsed seconds, pause/completion flags, final score, and whether a game is active.",
+            "Drive a periodic ticker (one-second Timer) that advances elapsedSeconds, triggers persistence every 10 seconds, and notifies listeners of state changes.",
+            "Provide persistence integration for saving and restoring game state through LocalStorageService, including tryResume(), hasSavedGame(), persistState(), restoreState(), and clear-on-abandon behaviours.",
+            "Handle game lifecycle transitions: toggle pause, start/stop ticker, abandon game, reset to menu, and finish a game (including rune-mode score recording and clearing saved state).",
+            "Integrate with RuneThemeManager (when provided) to record completed-game scores in rune mode."
+          ],
+          "notable_patterns": [
+            "Extends ChangeNotifier to broadcast state changes to listeners.",
+            "Uses an internal Timer.periodic to implement one-second tick behaviour for timed games.",
+            "Asynchronous persistence and restore operations via LocalStorageService with try/catch handling and clear-on-corruption behaviour.",
+            "Protected methods intended for subclass implementation or override (persistState, restoreState, onResumed, startTicker, stopTicker, finishGame)."
+          ],
+          "summary": "This file defines an abstract TimedGameController that centralizes common runtime and persistence behaviour for simple timed games (examples mentioned include sliding puzzle, memory, connect-four and hangman). The controller tracks elapsed seconds, pause/completion state, whether a rune-style scoring mode is enabled, and whether there is an active game in progress. It also exposes lifecycle operations such as starting and stopping an internal second-based timer, pausing/resuming, abandoning or finishing a game, and reading or writing saved game state via a LocalStorageService. When rune mode is enabled and a RuneThemeManager is supplied, the controller records completed-game scores through that manager.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1355,
+        "tokens_output": 407
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:31Z",
+      "model": "gpt-5-mini",
+      "source_sha": "b1c87b518f7107ae2429259184de7366c8a0f281"
+    },
+    "lib/config/connect4/connect4_game_controller.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/config/connect4/connect4_game_controller.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Hold and update the board state as a flat List<int> with utility methods to access cells and check whether a column is full.",
+            "Apply player moves, detect wins or draws, switch players and increment move counters.",
+            "Provide a simple AI: choose a winning move if available, block the opponent if possible, otherwise prefer center columns, and schedule its move with a delay.",
+            "Compute the final game score (different base for AI vs. two-player and a time bonus), and persist/restore in-progress game state to storage.",
+            "Manage game lifecycle events (startNewGame, togglePause, onResumed, dispose) and use a session id to cancel pending AI actions when the game changes or is disposed."
+          ],
+          "notable_patterns": [
+            "Subclassing/extension of a TimedGameController to reuse timing and lifecycle behaviour.",
+            "Asynchronous scheduling via Future.delayed for AI moves with session id checks to avoid acting after state changes.",
+            "State persistence and restore using a storage.writeGameStateJson interface and a restoreState method that validates board size.",
+            "Immutable-like constants for board dimensions and AI delay; flat List<int> representation for the 2D grid.",
+            "Overrides of lifecycle methods (togglePause, onResumed, persistState, restoreState, dispose) to integrate with the host game framework."
+          ],
+          "summary": "This file implements a Connect4Controller that manages a local Connect Four game (7 columns \u00d7 6 rows). It extends a TimedGameController and is responsible for the game state (board cells, current player, move count, winner/draw flags, elapsed time and rune mode), move application, win/draw detection, a simple AI opponent, and persisting/restoring the in-progress game state. The controller enforces turn rules (including human vs. AI), schedules the AI move with a short delay, and computes a final score that includes a time-based bonus. It also integrates lifecycle behaviour such as pausing, resuming and disposal to keep AI scheduling and persistence consistent.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2258,
+        "tokens_output": 505
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:32Z",
+      "model": "gpt-5-mini",
+      "source_sha": "d0b311a08c425e592270db6d80e4a3b99f6f8fb1"
+    },
+    "lib/config/hangman/hangman_game_controller.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/config/hangman/hangman_game_controller.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Initialize and start a new hangman game with a randomly selected word for the configured language and optional rune mode (startNewGame).",
+            "Accept and process letter guesses, update guessed set and wrong count, detect win/loss conditions, and finish the game with computed score (guessLetter and computeFinalScore).",
+            "Expose derived game state through getters: isWon, isLost, remainingAttempts, wrongLetters, displayLetters and alphabetLetters.",
+            "Persist and restore the active game state asynchronously to/from storage (persistState and restoreState)."
+          ],
+          "notable_patterns": [
+            "Subclassing a timed game controller (extends TimedGameController) to reuse timing and game lifecycle behavior",
+            "Async persistence API: persistState and restoreState are asynchronous and interact with a storage.writeGameStateJson-style interface",
+            "Use of computed getters to derive UI-friendly state (isWon/isLost/remainingAttempts/displayLetters/wrongLetters)",
+            "Language-specific behavior: word selection and alphabet are provided via a HangmanWords helper keyed by languageCode",
+            "Score calculation combining base score, time-based bonus, and per-wrong-letter penalty with value clamping"
+          ],
+          "summary": "This file defines HangmanController, a concrete controller that manages a single game of Hangman. It extends TimedGameController and encapsulates the game state (target word, guessed letters, wrong guess count, timing and rune mode flags), game flow control (starting a new game, accepting letter guesses, finishing a game) and scoring. The controller exposes computed getters for game status (won, lost), remaining attempts, wrong letters, display-ready letters and the alphabet for the active language. It also implements asynchronous persistence and restoration of an active game state via overridden persistState and restoreState methods.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1334,
+        "tokens_output": 451
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:31Z",
+      "model": "gpt-5-mini",
+      "source_sha": "51efe8daf9f45de08c25081466fe51a7b1e70ee2"
+    },
+    "lib/config/memory/memory_game_controller.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/config/memory/memory_game_controller.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Initialize and start a new memory game with a specified number of pairs and optional rune mode, shuffling and preparing internal state.",
+            "Track card layout (cards list), matched pair indices, currently flipped cards, attempt count, elapsed time and overall progress flags.",
+            "Handle card flips including match detection, temporary exposure of mismatched cards with a delay, and marking game completion when all pairs are found.",
+            "Compute a final score from a base per-pair value adjusted by a time-based bonus and penalties for extra attempts.",
+            "Persist and restore game state to/from storage while preventing persistence when there is no active or already completed game."
+          ],
+          "notable_patterns": [
+            "Subclassing a timed controller (extends TimedGameController) to inherit timing and lifecycle behavior",
+            "Asynchronous persistence and restore operations (async/await)",
+            "Use of a small immutable delay (Duration) and a busy flag to coordinate UI-visible mismatch handling",
+            "Shuffling and representing pairs as duplicated integer identifiers in a single flat list"
+          ],
+          "summary": "This file defines a MemoryController that manages a timed Memory (matching pairs) game. The controller extends a TimedGameController and encapsulates game state such as the number of pairs, the shuffled card deck, which cards are matched or currently flipped, attempt counting, timing and final score computation. It provides lifecycle operations to start a new game, flip cards with mismatch delay handling, compute the final score based on time and attempts, and persist/restore the game state. The controller also respects pause, completion, and a busy state to prevent invalid interactions while mismatched cards are temporarily exposed.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1528,
+        "tokens_output": 357
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:31Z",
+      "model": "gpt-5-mini",
+      "source_sha": "d65bb4f137c4ac7c8c4476f8f10672c0a343a89a"
+    },
+    "lib/config/taquin/taquin_game_controller.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/config/taquin/taquin_game_controller.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Initialize and start a new Taquin game with a randomly shuffled, always-solvable tile configuration.",
+            "Maintain the grid state (tiles), move count, elapsed time and rune mode flag for the game.",
+            "Validate and perform tile moves only when the tapped tile is adjacent to the empty slot and the game state permits it.",
+            "Determine whether the current grid is solved and compute a final score based on board size, elapsed time and move penalties.",
+            "Persist active game state to storage and restore a saved state with validation of the saved grid."
+          ],
+          "notable_patterns": [
+            "Subclassing a general TimedGameController to specialize behavior for a specific game type",
+            "Use of derived getters for convenience (tileCount, emptyIndex, isSolved) and private helper methods for rules (_isAdjacentToEmpty, _checkSolved, _isSolvable)",
+            "Asynchronous persistence and restoration of game state with JSON-serializable fields"
+          ],
+          "summary": "This Dart file defines TaquinController, a timed game controller specialization that manages a sliding puzzle (Taquin) game for 3\u00d73 or 4\u00d74 grids. It handles game lifecycle actions such as starting a new game with a solvable random shuffle, tracking the tile layout, moving tiles when adjacent to the empty slot, counting moves, timing, computing a final score, persisting the active game state, and restoring a saved state. The controller also exposes derived properties like tile count, the empty tile index, and whether the puzzle is currently solved.\n\nThe implementation enforces solvability when shuffling, provides the puzzle rules for adjacency and solved checks, computes score based on size, time and move penalties, and integrates with the underlying timed game infrastructure by persisting and restoring relevant fields (size, tiles, move count, elapsed time, and rune mode). It prevents moves when the game is inactive, paused, or completed, and signals state changes via notifyListeners and persistence calls.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1608,
+        "tokens_output": 426
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:32Z",
+      "model": "gpt-5-mini",
+      "source_sha": "9b058217138cb06ee2ea93b1daa61a93388a8ecf"
+    },
+    "lib/main.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/main.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Ensure application-wide managers (ThemeManager, WatermarkManager, TranslationManager, LocalizationManager, RuneThemeManager) are created and asynchronously initialized before the UI is started.",
+            "Perform superwall configuration by calling configureSuperwall prior to launching the app.",
+            "Provide initialized manager instances to the widget tree via MultiProvider so they are available through Provider context.",
+            "Construct the root MaterialApp (TurquoiseMindApp) that applies theme and localization settings and sets MainMenuScreen as the home screen."
+          ],
+          "notable_patterns": [
+            "Asynchronous initialization: multiple manager objects are awaited during app startup.",
+            "Dependency injection via Provider: ChangeNotifierProvider.value is used to expose managers to the widget tree.",
+            "Separation of concerns: managers for theme, translation, localization, watermark, and rune themes are initialized independently.",
+            "MaterialApp configuration uses providers to obtain theme and locale at build time and supplies standard Flutter localization delegates."
+          ],
+          "summary": "This file defines the application entry point for a Flutter app and the root widget that composes the app's global state and UI shell. The main function initializes several manager objects (theme, watermark, translation, localization, and rune theme), each of which is asynchronously initialized before the app runs. After performing a Superwall configuration step, the code registers those managers with a MultiProvider and starts the Flutter app by instantiating TurquoiseMindApp.\n\nTurquoiseMindApp is a StatelessWidget that reads the ThemeManager and LocalizationManager from the provider context to configure a MaterialApp. The MaterialApp is configured with a title, theme data from ThemeManager, locale and supported locales from LocalizationManager and AppLocale, standard Flutter localization delegates, and MainMenuScreen as the home screen.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 849,
+        "tokens_output": 441
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:31Z",
+      "model": "gpt-5-mini",
+      "source_sha": "0b318614cfe29317866b15a58d462efe1c52849f"
+    },
+    "lib/models/game_type.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/models/game_type.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Enumerate the set of game types available in the main menu (sudoku, crossword, mahjong, taquin, memory, connect4, hangman).",
+            "Provide a translationKey property that returns the i18n key for each game type using the naming convention 'main_menu.<name>'.",
+            "Provide an iconAsset property that returns the file path to a representative icon asset using the convention 'assets/images/icons/<name>.png'."
+          ],
+          "notable_patterns": [
+            "Uses a Dart enum to represent distinct, related options",
+            "Encapsulates derived values as enum getters for consistent naming conventions (i18n key and asset path)"
+          ],
+          "summary": "This file defines an enumeration of game modes presented in the main menu of the application. The enum lists each supported game type (sudoku, crossword, mahjong, taquin, memory, connect4, hangman) and provides two computed properties per value: a translation key for i18n lookups and a path to a representative Material icon asset. These properties standardize how the UI obtains localized labels and icon assets for each game type in the main menu.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 537,
+        "tokens_output": 322
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:30Z",
+      "model": "gpt-5-mini",
+      "source_sha": "b843b6c01c22c51dfc9d2b1e63bf2eee59f279b9"
+    },
+    "lib/screens/common/timed_game_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/common/timed_game_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Provide a TimedGameController instance to the widget subtree via ChangeNotifierProvider.",
+            "Asynchronously check for an existing saved game on first build and expose that result to the picker builder.",
+            "Switch between a game picker UI and the active game UI depending on controller.hasActiveGame.",
+            "Detect controller completion and present a modal game-completed dialog with title, details, and final score, and handle the play-again action to reset state and controller."
+          ],
+          "notable_patterns": [
+            "Uses Provider (ChangeNotifierProvider) to supply a controller to descendant widgets.",
+            "Combines a generic stateless wrapper with a stateful internal body to manage asynchronous startup checks and dialog lifecycle.",
+            "Uses WidgetsBinding.addPostFrameCallback for deferred work: reading saved-game status and showing the completion dialog.",
+            "Watches controller via context.watch to rebuild in response to controller state changes and uses local boolean flags to avoid repeated dialog presentation."
+          ],
+          "summary": "This file defines a reusable timed-game screen built on Flutter and Provider. TimedGameScreen is a generic StatelessWidget that creates and provides a TimedGameController to its subtree and delegates UI composition to supplied builder callbacks: a picker builder for selecting/starting a game, a play builder for the active game UI, and callbacks for rendering the end-of-game title and details. The internal _TimedGameBody stateful widget checks asynchronously for an existing saved game on init, watches the controller for state changes, toggles between picker and play views based on controller.hasActiveGame, and shows a game-completed dialog when the controller reports completion. The dialog presentation and resume/save-check logic are managed with post-frame callbacks and local state flags to avoid repeated dialogs and to reset state when the user chooses to play again.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1231,
+        "tokens_output": 383
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:35Z",
+      "model": "gpt-5-mini",
+      "source_sha": "c92db83a7fbb304636293fef55ab1e9c3a6666d2"
+    },
+    "lib/screens/connect4/connect4_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/connect4/connect4_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Provide a Connect4Screen widget that wires a Connect4Controller into a TimedGameScreen with custom creation, picker, play, and result builders.",
+            "Render a mode picker UI allowing starting a new game against the computer or another player, toggling a rune mode, and resuming saved games.",
+            "Render the active game UI including elapsed time, pause and restart actions, current player indication, rune-mode status, pause card, and the Connect4 board.",
+            "Localize all user-facing strings via LocalizationManager and format result details such as elapsed time and move count for end-of-game display."
+          ],
+          "notable_patterns": [
+            "Uses Provider to access managers (LocalizationManager, RuneThemeManager) from the widget tree.",
+            "Composes screens via a TimedGameScreen generic that accepts factory and builder callbacks (createController, pickerBuilder, playBuilder).",
+            "Separates UI into small widgets (picker, play view, player indicator) and uses StatefulWidget only where local interactive state is needed (rune mode toggle)."
+          ],
+          "summary": "This file implements the Flutter UI for a Connect 4 game screen, exposing a complete game-flow entry point that lets the user choose a mode (vs AI or two players), start or resume a timed game, and play the Connect 4 board. It defines a Connect4Screen widget that integrates with a TimedGameScreen controller factory to create and manage a Connect4Controller, build the mode picker UI, build the play UI, and produce localized result titles and details. The file also contains internal widgets used by the picker and play views: a picker stateful widget to present mode buttons and a rune-mode toggle, a play view that shows the current game state (time, pause/restart actions, current player, and the board), and a small PlayerDot widget used to indicate the active player.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1974,
+        "tokens_output": 404
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:34Z",
+      "model": "gpt-5-mini",
+      "source_sha": "b0345ed8190fc3f4cbb303bc24d4f50eef2bb443"
+    },
+    "lib/screens/hangman/hangman_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/hangman/hangman_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Provide an entry point widget (HangmanScreen) that constructs a HangmanController and plugs it into a TimedGameScreen flow with custom picker, play and result builders.",
+            "Render a start/resume picker UI (_HangmanPicker) that lets the player enable rune mode and begin or resume a saved game.",
+            "Render the main play UI (_HangmanPlay) including timer, attempts left, pause/restart controls, paused state handling, wrong-letters display and embedding of the keyboard and word widgets.",
+            "Render the masked word as a wrapped sequence of letter tiles (_HangmanWord) that visually differentiates revealed and hidden letters using theme colors.",
+            "Integrate localization, theme, and shared widgets (e.g. RuneWatermarkBackground, ResumeSavedGameSection, GamePausedCard) and delegate game logic actions to HangmanController."
+          ],
+          "notable_patterns": [
+            "Uses Flutter widget composition with StatelessWidget and StatefulWidget to separate UI concerns.",
+            "Injects dependencies and reads runtime state via Provider (context.read / context.watch) for LocalizationManager and RuneThemeManager.",
+            "Follows a controller-driven gameplay model: UI widgets delegate game actions and read game state from a HangmanController.",
+            "Uses a TimedGameScreen wrapper to provide a consistent timed-game lifecycle and result reporting.",
+            "Applies theme-aware styling and localization keys for all user-facing strings."
+          ],
+          "summary": "This file defines the Flutter UI for a Hangman game screen, wiring together a controller-based game flow with localized text, theming and common game UI components. HangmanScreen is a TimedGameScreen specialized with a HangmanController; it supplies builders for the game picker (start/resume), the active play view, and result text/details that use the localization manager and formatted elapsed time. The picker view (_HangmanPicker) is a small stateful UI that offers a start button, a rune-mode switch and a resume section when a saved game exists. The play view (_HangmanPlay) presents the running game: timer, remaining attempts, rune mode indicator, pause/restart actions, paused state UI, the word display (_HangmanWord), wrong letters, and a keyboard component for guessing letters.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1958,
+        "tokens_output": 605
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:34Z",
+      "model": "gpt-5-mini",
+      "source_sha": "4de1867a50328c8461f7c09dac2a7d15374568ea"
+    },
+    "lib/screens/main_menu/main_menu_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/main_menu/main_menu_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Render the main menu UI including logo, title, author line, and a list of game entry buttons within a branded background.",
+            "Obtain localized text through the LocalizationManager (via Provider) to label UI elements and game buttons.",
+            "Map each GameType to its corresponding screen widget and navigate to that screen when a game button is tapped.",
+            "Provide an OutlinedButton that navigates to the SettingsScreen when pressed.",
+            "Encapsulate the game button appearance and layout in a private _GameMenuButton StatelessWidget used repeatedly in the main column."
+          ],
+          "notable_patterns": [
+            "Flutter UI composition using StatelessWidget and common material widgets (Scaffold, Column, ElevatedButton, OutlinedButton).",
+            "Navigation by pushing MaterialPageRoute instances onto Navigator.",
+            "Localization via a LocalizationManager obtained through Provider and used to resolve translation keys.",
+            "Use of small reusable custom widgets for consistent branding (RuneWatermarkBackground, RuneDivider) and a private widget for repeated list items (_GameMenuButton)."
+          ],
+          "summary": "This file defines the main menu screen for the TurquoiseMind Flutter application. It provides a centered, scrollable layout with the app logo, title and author/version line, a divider, a list of buttons that open different game screens, and an outlined button to open the settings screen. The UI uses a RuneWatermarkBackground and RuneDivider for consistent branding, reads localized strings from a LocalizationManager via Provider, and navigates to specific game screens (Sudoku, Crossword, Mahjong placeholder, Taquin, Memory, Connect4, Hangman) by pushing MaterialPageRoute instances onto the Navigator stack. A private helper widget, _GameMenuButton, encapsulates the appearance and behavior of each game entry in the list.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1741,
+        "tokens_output": 448
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:35Z",
+      "model": "gpt-5-mini",
+      "source_sha": "3ff31b45baa8a3b3decdc2cd58a391d99747053e"
+    },
+    "lib/screens/memory/memory_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/memory/memory_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Provide the MemoryScreen entry point that wires a MemoryController into a TimedGameScreen flow with picker, play, and result builders.",
+            "Render a picker UI (_MemoryPicker) that allows the user to start a new game with 6 or 8 pairs, toggle rune mode, and resume saved games.",
+            "Render the play UI (_MemoryPlay) including the app bar actions (pause/resume, restart), timer, found pairs/attempts display, paused state card, and the game board.",
+            "Build the card grid board (_MemoryBoard) which lays out cards in a fixed-column GridView, shows face-up/face-down state, matched styling, and handles card flip taps.",
+            "Define the set of icons used on memory cards via the _memoryIcons constant."
+          ],
+          "notable_patterns": [
+            "Uses Flutter widgets composition with StatelessWidget and StatefulWidget to separate picker, play and board responsibilities.",
+            "Integrates Provider for dependency access (LocalizationManager and RuneThemeManager) and reads localized strings via a t(...) function.",
+            "Uses a generic TimedGameScreen to encapsulate controller lifecycle (createController, pickerBuilder, playBuilder, result callbacks).",
+            "Applies theming and visual variations (runeMode) and composes a RuneWatermarkBackground widget around screens."
+          ],
+          "summary": "This file implements the UI for a Memory (matching pairs) game screen in Flutter. It defines a MemoryScreen widget that integrates with a TimedGameScreen controller flow to provide a picker for starting or resuming games, the play view that shows the ongoing match, and a result formatter used when a game completes. The UI supports two initial sizes (6 or 8 pairs), an optional \"rune mode\" visual variation, pause/restart controls, a time display, pair/attempt counters, and a grid board of cards that flip to reveal icons or runes.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1995,
+        "tokens_output": 477
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:34Z",
+      "model": "gpt-5-mini",
+      "source_sha": "9877fea051cd5b05732099292171efa8488e021b"
+    },
+    "lib/screens/settings/settings_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/settings/settings_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Render a settings UI that exposes language, appearance, watermark, and rune-theme related controls.",
+            "Allow the user to switch the app locale via ChoiceChips and update the LocalizationManager.",
+            "Allow the user to change the app theme type (including triggering a custom color seed picker) via ThemeManager.",
+            "Manage watermark phrases: accept user input, perform asynchronous translation via TranslationManager, and add phrases to WatermarkManager.",
+            "Open dialogs (such as a color-preset dialog) and control their lifecycle, applying selections through the relevant managers."
+          ],
+          "notable_patterns": [
+            "Uses Provider (context.watch / context.read) to obtain and interact with application manager objects.",
+            "Implements asynchronous operations (await) for translation and manager updates with UI state toggles (_isTranslating).",
+            "Uses a TextEditingController for text input management and disposes it in dispose().",
+            "Presents configuration choices using ChoiceChip and SwitchListTile widgets, and shows modal dialogs for selection of presets."
+          ],
+          "summary": "This file defines a SettingsScreen StatefulWidget used to present and manage the application's user-configurable settings. The screen composes UI sections for language selection, theme/appearance selection (including a custom palette picker), watermark management (including adding translated phrases), and rune-theme related features. The state object holds a TextEditingController for entering watermark phrases and an _isTranslating flag to reflect ongoing asynchronous translation work. The screen interacts with multiple manager objects exposed via Provider (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, etc.) to read and update application-wide configuration and to perform translations and theme updates.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1906,
+        "tokens_output": 429
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:34Z",
+      "model": "gpt-5-mini",
+      "source_sha": "3e7cac96314f1bfd488a6ddba03830012c14a09e"
+    },
+    "lib/screens/taquin/taquin_screen.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/screens/taquin/taquin_screen.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Provide the entry point for the Taquin game flow by wiring a TaquinController into a TimedGameScreen instance.",
+            "Present a picker UI (_TaquinPicker) to start a new game with selectable sizes and a rune-mode toggle, and optionally resume a saved game.",
+            "Render the playing UI (_TaquinPlay) including elapsed time, move count, pause/restart controls, and paused state handling.",
+            "Display the puzzle board (_TaquinBoard) as a square GridView of numbered tile buttons that delegate moves to the controller."
+          ],
+          "notable_patterns": [
+            "Uses Flutter Widgets composition (StatelessWidget and StatefulWidget) to separate picker, play and board responsibilities.",
+            "Integrates with Provider to read LocalizationManager and RuneThemeManager from context.",
+            "Uses a generic TimedGameScreen wrapper to supply controller lifecycle, picker/play builders and result text.",
+            "Renders the puzzle as a fixed-aspect GridView and maps controller state to UI (tiles, move actions, pause state)."
+          ],
+          "summary": "This file defines the UI for a Taquin (sliding puzzle) feature as a Flutter screen. TaquinScreen is a StatelessWidget that integrates with a TimedGameScreen controller-based flow: it creates a TaquinController, provides a picker UI to choose a puzzle size (3\u00d73 or 4\u00d74) and rune mode, supplies the play view showing the running game, and supplies localized result text and details. Internally there are three widgets that make up the flow: _TaquinPicker (a StatefulWidget) that presents size options, a rune-mode switch and a resume-saved-game section; _TaquinPlay (a StatelessWidget) that renders the game app bar, status (time, moves, rune mode), pause/restart controls and either a paused card or the active board; and _TaquinBoard (a StatelessWidget) that lays out the puzzle tiles in a fixed-aspect square GridView and maps controller tile state to tappable buttons.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1818,
+        "tokens_output": 500
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:57:35Z",
+      "model": "gpt-5-mini",
+      "source_sha": "3707728399234c3c94ff81b7f9a97495fcefce42"
+    },
+    "lib/services/hangman/hangman_words.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/services/hangman/hangman_words.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Hold language-specific alphabets in a constant map keyed by language code.",
+            "Hold language-specific word lists in a constant map keyed by language code.",
+            "Provide a static method alphabetFor(String languageCode) that returns the alphabet for the requested language or the French alphabet as a fallback.",
+            "Provide a static method randomWord(String languageCode) that returns a randomly selected word from the requested language's list or the French list as a fallback."
+          ],
+          "notable_patterns": [
+            "Language resources (alphabets and word lists) are organized as static constant maps keyed by ISO-like language codes.",
+            "Utility behavior is exposed via static methods on a class with a private constructor (static-only utility class pattern).",
+            "A single shared Random instance is used for random selection."
+          ],
+          "summary": "This file defines a utility container for Hangman game words and alphabets keyed by language code. It exposes a private constructor to prevent instantiation, keeps language-specific alphabets and word lists in constant maps, and provides static helper methods to retrieve the alphabet for a given language and to select a random word from a language's list (falling back to French when the requested language is not present). Alphabets and words are stored as uppercase strings (except where language scripts require otherwise), and the random selection uses a shared Random instance.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1368,
+        "tokens_output": 358
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:00Z",
+      "model": "gpt-5-mini",
+      "source_sha": "8aeba81858f65bb3df092170f2b5003b74ed835e"
+    },
+    "lib/superwall_setup.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/superwall_setup.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Read a platform-specific Superwall public API key from compile-time environment variables.",
+            "Configure the Superwall SDK on mobile platforms (iOS and Android) with optional debug/test behavior and update a ValueNotifier when configuration is complete.",
+            "Expose a ValueNotifier (_superwallReady) that represents whether the Superwall SDK has been successfully configured.",
+            "Provide a SuperwallUpgradeButton widget that listens to the readiness notifier and, when ready, displays an \"Upgrade\" button which opens the Superwall placement named 'campaign_trigger'."
+          ],
+          "notable_patterns": [
+            "Platform-conditional behavior using defaultTargetPlatform and kIsWeb to limit SDK configuration to supported platforms.",
+            "Use of compile-time environment variables (String.fromEnvironment) to supply API keys per platform.",
+            "Asynchronous SDK configuration and placement registration with try/catch to swallow errors.",
+            "State exposure via a ValueNotifier and UI binding through ValueListenableBuilder.",
+            "Conditional test mode activation using kDebugMode to modify SDK options during development."
+          ],
+          "summary": "This file integrates the Superwall paywall SDK into a Flutter application and exposes a simple upgrade button widget that opens a configured Superwall placement. It defines a small initialization flow that reads a platform-specific public API key from compile-time environment variables, configures the Superwall SDK on iOS and Android (skipping web and unsupported platforms), and tracks whether the SDK is ready using a ValueNotifier. The file also provides a StatelessWidget that listens to that readiness notifier and shows an \"Upgrade\" ElevatedButton which triggers the Superwall placement when pressed.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 892,
+        "tokens_output": 410
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:00Z",
+      "model": "gpt-5-mini",
+      "source_sha": "23e867d681f7afd076b3f5f3b675f25e00fc1d3b"
+    },
+    "lib/widgets/game_common.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/widgets/game_common.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Format a game duration (in seconds) into a minutes:seconds string via formatGameDuration.",
+            "Provide a ResumeSavedGameSection stateful widget that displays a resume button (with loading state) and a visual separator indicating the alternative to start a new game.",
+            "Render a GamePausedCard stateless widget that shows pause information and a button to resume the game by calling the controller's togglePause.",
+            "Present a confirmGameAbandon helper that shows a confirmation AlertDialog and returns a boolean indicating whether abandonment was confirmed.",
+            "Show a game completion AlertDialog via showGameCompletedDialog, listing details, displaying the final score, and offering actions to return to the menu or trigger a replay callback."
+          ],
+          "notable_patterns": [
+            "Uses Provider to access LocalizationManager for localized strings in widgets and dialogs.",
+            "Interacts with a TimedGameController for resuming and toggling pause behavior.",
+            "Combines synchronous UI builders with async user interactions (awaiting showDialog results).",
+            "Stateful widget (ResumeSavedGameSection) manages a local loading flag to disable the resume button while resumption is in progress."
+          ],
+          "summary": "This file defines a set of common UI helpers and widgets used by the game's screens. It includes a small utility to format a duration into minutes:seconds, a stateful widget that offers a resume-saved-game button with a separator for the new-game selector, a stateless card shown when the game is paused, and two dialog helpers: one to confirm abandoning a game and another to show the game-completed dialog with details, score and actions to return to menu or play again. The widgets and dialogs use a LocalizationManager (via Provider) to obtain localized strings and interact with a TimedGameController to resume or toggle pause state.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1592,
+        "tokens_output": 454
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "3fa229b159a132856565796f523a7abc9a9c3585"
+    },
+    "linux/runner/my_application.cc": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "linux/runner/my_application.cc",
+        "functions": [],
+        "language": "C++",
+        "overview": {
+          "key_responsibilities": [
+            "Define and register the MyApplication GObject type as a GtkApplication subclass.",
+            "Implement GApplication lifecycle hooks: activate (builds UI and Flutter view), local_command_line (capture Dart entrypoint arguments and activate), startup, and shutdown.",
+            "Create and configure the main GtkWindow including title/header bar selection, default size, and loading the application icon from bundled Flutter assets.",
+            "Instantiate and configure an FlView for Flutter rendering, including background color, plugin registration, and showing the window on the first Flutter frame.",
+            "Manage lifecycle cleanup for the stored dart_entrypoint_arguments in the GObject dispose function."
+          ],
+          "notable_patterns": [
+            "Implements a GApplication/GObject subclass with overrides for activate, local_command_line, startup, shutdown, and dispose.",
+            "Embeds and configures a Flutter FlView inside a GTK window and registers Flutter plugins at runtime.",
+            "Platform-specific behavior with conditional compilation for GDK X11 to adapt window chrome based on window manager.",
+            "Uses GLib/GObject memory helpers (g_autofree, g_autoptr, g_clear_pointer) for resource management."
+          ],
+          "summary": "This source file implements a GTK/GApplication-based entrypoint for a Flutter Linux desktop application named \"TurquoiseMind.\" It defines a GObject type MyApplication (subclassing GtkApplication) and provides implementations for the GApplication lifecycle methods (activate, local_command_line, startup, shutdown) as well as GObject dispose behavior. The activate handler constructs the main application window, chooses an appropriate titlebar style (header bar vs. traditional title bar) conditioned on the windowing system and window manager, configures the window size and icon, creates and configures an FlView for Flutter rendering, and arranges to show the window once the first Flutter frame is produced.\n\nThe file also handles passing command-line arguments to the Dart entrypoint, registers Flutter plugins when the view is ready, and sets up background color and focus behavior for the FlView. It includes platform-specific checks for X11 to determine whether GNOME Shell is the window manager before using a header bar, and it obtains the application icon from the running executable's bundled Flutter assets directory.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1751,
+        "tokens_output": 536
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "686ebdfde32b2773560d4373f1831bdd327a00bb"
+    },
+    "packaging/linux/installer.sh": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "packaging/linux/installer.sh",
+        "functions": [],
+        "language": "Shell",
+        "overview": {
+          "key_responsibilities": [
+            "Parse command-line options to control installation directory, language, desktop shortcut creation, unattended mode, and uninstallation.",
+            "Detect the user's preferred language from environment variables and validate it against the supported language list.",
+            "Provide localized user-facing messages through an in-script message function covering prompts, status updates, and error text.",
+            "Act as a self-contained installer that expects the packaged application payload to be appended to the script for extraction and deployment."
+          ],
+          "notable_patterns": [
+            "POSIX/Bash script with strict mode enabled (set -euo pipefail)",
+            "Command-line argument parsing using a while loop with case dispatch",
+            "Simple in-script internationalization: msg(key) selects language variants via case statements",
+            "Language detection from LANG/LC_ALL/LC_MESSAGES environment variables",
+            "Installer embeds application payload after a marker in the same file for distribution"
+          ],
+          "summary": "This file is a POSIX-style Bash installer script for the TurquoiseMind application targeting Linux (x86_64 and arm64). It parses command-line options to install or uninstall the application, pick an installation directory, set a language for desktop shortcut text, and optionally suppress desktop shortcut creation. The script is written to run non-interactively when requested (--yes), and it embeds or expects an application payload appended after a marker line for unpacking and installation.\n\nThe script includes language detection and a multi-language message catalog implemented in-shell (French, English, Turkish, Spanish, Portuguese, Italian, Arabic), providing localized prompts and status messages. It enforces safe shell execution (set -euo pipefail) and uses standard shell constructs (while/case) for argument parsing and internal functions to validate language choices and produce localized output during install/uninstall flows.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2569,
+        "tokens_output": 447
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "f5727ed0491d0a694fade0e44e12e92252325308"
+    },
+    "packaging/linux/package.sh": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "packaging/linux/package.sh",
+        "functions": [],
+        "language": "Shell",
+        "overview": {
+          "key_responsibilities": [
+            "Parse and validate command-line arguments for architecture, version, bundle path, and output directory.",
+            "Map logical architecture names (x64, arm64) to distribution-specific architecture identifiers for .deb, .rpm, and AppImage.",
+            "Prepare a staging sysroot that contains the application files, desktop entry, icon, and a /usr/bin symlink to the main binary.",
+            "Create a portable tar.gz archive and build a Debian package with appropriate control metadata and maintainer scripts.",
+            "Optionally build an RPM via rpmbuild (if available) and assemble an AppImage by downloading appimagetool and runtime, setting up an AppDir, and producing the .AppImage artifact."
+          ],
+          "notable_patterns": [
+            "POSIX/Bash scripting idioms: set -euo pipefail, argument parsing via while/case, use of mktemp and trap for cleanup",
+            "Packaging workflow: constructs a sysroot and reuses it to create multiple package formats (.tar.gz, .deb, .rpm, .AppImage)",
+            "Conditional feature paths: checks for tools (rpmbuild) and acts accordingly, issuing warnings when absent",
+            "Inline generation of auxiliary files: writes .desktop, control, postinst/postrm, and RPM spec files via here-documents",
+            "Network fetch of external tooling: downloads appimagetool and runtime from GitHub when building AppImage"
+          ],
+          "summary": "This Bash script packages a Flutter bundle of the TurquoiseMind application into multiple Linux distributable formats. Given command-line arguments for architecture, version, input bundle directory, and output directory, it validates the bundle and icon, prepares a staging sysroot, and produces a portable tarball, a Debian package (.deb), optionally an RPM package (.rpm) if rpmbuild is available, and an AppImage. The script also generates desktop integration files, installs icons and symlinks, and includes packaging hooks (postinst/postrm) to update the desktop database on install/uninstall.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2985,
+        "tokens_output": 499
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "44b20db5c076de282ca1d2ee9075565d7ee12058"
+    },
+    "test/new_games_logic_test.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "test/new_games_logic_test.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Set up a temporary file-system environment and mock the path_provider MethodChannel for tests.",
+            "Verify TaquinController behavior for starting games, moving tiles, detecting solved state, and ignoring invalid moves.",
+            "Validate MemoryController matching logic, attempt counting, mismatch timing, and completion scoring.",
+            "Exercise Connect4Controller for horizontal/vertical/diagonal win detection, AI defensive moves, column fullness, and move counting.",
+            "Test HangmanController word selection against language-specific alphabets and confirm win/loss flows and scoring after letter guesses."
+          ],
+          "notable_patterns": [
+            "Uses Flutter's test framework with grouped tests (group/test) and TestWidgetsFlutterBinding for initialization.",
+            "Mocks a platform MethodChannel to provide a temporary path for tests.",
+            "Performs asynchronous controller actions and uses short Future.delayed waits to allow state transitions (e.g., AI moves, UI flip delays) before assertions.",
+            "Interacts directly with controller instances to set up board state, invoke game actions, and inspect properties such as isCompleted, isSolved, winner, finalScore."
+          ],
+          "summary": "This Dart file contains a suite of widget/unit tests for multiple game controllers used in the application: Taquin (sliding puzzle), Memory (matching pairs), Connect4, and Hangman. It configures a temporary directory and a mocked path provider channel for the test environment, then groups related tests that exercise game lifecycle methods (starting new games), game actions (moving tiles, flipping cards, dropping tokens, guessing letters), and end-state conditions (win, loss, completion, scoring). Tests use asynchronous operations and short delays to allow controller state changes and AI responses to settle before assertions.\n\nEach group targets a specific controller behavior: Taquin tests ensure new puzzles are not already solved, validate valid and invalid tile moves and completion detection; Memory tests simulate matching all pairs and confirm mismatch handling and attempt counting; Connect4 tests cover horizontal, vertical and diagonal win detection, AI blocking behavior, and full-column handling; Hangman tests verify that randomly selected words use only allowed alphabet letters and that guessing letters or exhausting allowed wrong guesses produces the appropriate win/loss and scoring outcomes.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2340,
+        "tokens_output": 529
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "f7c3d03bdbea6da0e99fc01f517c397c4e3aca4d"
+    },
+    "web/index.html": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "web/index.html",
+        "functions": [],
+        "language": "HTML",
+        "overview": {
+          "key_responsibilities": [
+            "Declare document-level metadata such as charset, X-UA-Compatible, and a French description for the TurquoiseMind app.",
+            "Provide mobile and iOS-specific meta tags and an Apple touch icon to enable native-like behavior and appearance on mobile devices.",
+            "Supply a replaceable base href placeholder ($FLUTTER_BASE_HREF) to support serving the app from a configurable base path.",
+            "Link the web app manifest (manifest.json) and favicon to integrate the site as a Progressive Web App and supply browser icons.",
+            "Load the Flutter web bootstrap script (flutter_bootstrap.js) asynchronously to initialize the Flutter application in the page body."
+          ],
+          "notable_patterns": [
+            "Uses a build-time placeholder for the base href to support non-root deployment paths",
+            "Includes Progressive Web App artifacts: manifest.json and favicon/apple-touch-icon",
+            "Loads a framework bootstrap script asynchronously to initialize the application"
+          ],
+          "summary": "This HTML file is the entry point for a web application called TurquoiseMind. It defines the document head and body for the app, sets character encoding and compatibility, provides a description meta tag in French, and supplies mobile and iOS-specific meta tags and icon links. The file also contains a base href placeholder ($FLUTTER_BASE_HREF) that is intended to be replaced during build time so the app can be served from a non-root path, and it references a web app manifest and a favicon for browser integration.\n\nIn the body the page loads a Flutter bootstrap script (flutter_bootstrap.js) asynchronously to initialize the Flutter web application. The file centralizes the basic metadata and resource references required by the runtime and the operating system to present the web app correctly on desktop and mobile platforms, including app title, icons, and progressive web app manifest linkage.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 838,
+        "tokens_output": 451
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "313b7f9dbeb1ac0a03623e7df180ba9a09d02a30"
+    }
+  },
+  "schema_version": "1.0.0"
+}

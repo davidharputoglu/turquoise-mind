@@ -4,7 +4,21 @@
   "cancel": "Annuler",
   "add": "Ajouter",
   "delete": "Supprimer",
-  "close": "Fermer"
+  "close": "Fermer",
+  "play_again": "Rejouer",
+  "back_to_menu": "Retour à l'accueil",
+  "paused": "En pause",
+  "resume": "Reprendre",
+  "rune_mode": "Style runique",
+  "rune_mode_subtitle": "Compte pour le Highscore Runique",
+  "resume_saved_game": "Reprendre la partie en cours",
+  "or_new_game": "ou nouvelle partie",
+  "abandon_title": "Nouvelle partie ?",
+  "abandon_message": "La partie en cours sera perdue.",
+  "abandon_confirm": "Recommencer",
+  "completed_time": "Temps : {time}",
+  "completed_score": "Score : {score} points",
+  "start": "Jouer"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -13,6 +27,13 @@
  "theme": {
   "active_label": "Thème actif : {name}",
   "turquoise": "Turquoise",
+  "aquamarine": "Aigue-marine",
+  "emerald": "Émeraude",
+  "amethyst": "Améthyste",
+  "ruby": "Rubis",
+  "sapphire": "Saphir",
+  "topaz": "Topaze",
+  "onyx": "Onyx",
   "dark": "Sombre",
   "amoled": "Noir AMOLED",
   "custom": "Personnalisé",
@@ -78,7 +99,15 @@
   "mahjong_desc": "Éliminez les tuiles par paires",
   "solitaire": "Solitaire",
   "solitaire_desc": "Klondike — rangez les 4 couleurs",
-  "settings": "Paramètres"
+  "settings": "Paramètres",
+  "taquin": "Taquin",
+  "taquin_desc": "Remettez les tuiles dans l'ordre",
+  "memory": "Memory",
+  "memory_desc": "Retrouvez les paires de cartes",
+  "connect4": "4 en ligne",
+  "connect4_desc": "Alignez 4 jetons",
+  "hangman": "Pendu",
+  "hangman_desc": "Devinez le mot caché"
  },
  "rune_themes": {
   "title": "Thèmes de runes",
@@ -90,6 +119,7 @@
   "unlock_by_completions": "Finir {count} parties en runes",
   "unlock_by_score": "Atteindre {score} points en runes",
   "theme_ottoman": "Ottoman",
+  "theme_turkey": "Turquie",
   "highscore_title": "Highscore Runique",
   "highscore_subtitle": "Meilleurs scores en style turcique — tous jeux confondus",
   "highscore_empty": "Aucune partie runique terminée pour l'instant.",
@@ -113,7 +143,11 @@
   "theme_khwarazmian": "Khwarezmiens",
   "theme_golden_horde": "Horde d'Or",
   "theme_timurid": "Timourides",
-  "theme_mughal": "Moghols"
+  "theme_mughal": "Moghols",
+  "highscore_game_taquin": "Taquin",
+  "highscore_game_memory": "Memory",
+  "highscore_game_connect4": "4 en ligne",
+  "highscore_game_hangman": "Pendu"
  },
  "game": {
   "back": "Retour",
@@ -174,5 +208,41 @@
   "completed_title": "Grille terminée !",
   "completed_time": "Temps : {time}",
   "completed_score": "Score : {score} points"
+ },
+ "taquin": {
+  "choose_size": "Choisissez la taille",
+  "size_3": "3 × 3 — Facile",
+  "size_4": "4 × 4 — Difficile",
+  "moves": "{count} coups",
+  "completed_title": "Puzzle résolu !",
+  "completed_moves": "Coups : {count}"
+ },
+ "memory": {
+  "choose_size": "Choisissez la taille",
+  "size_6": "6 paires — Facile",
+  "size_8": "8 paires — Moyen",
+  "pairs_found": "Paires : {found}/{total}",
+  "attempts": "Essais : {count}",
+  "completed_title": "Toutes les paires trouvées !"
+ },
+ "connect4": {
+  "choose_mode": "Choisissez le mode",
+  "mode_vs_ai": "Contre l'ordinateur",
+  "mode_two_players": "Deux joueurs",
+  "player_one": "Joueur 1",
+  "player_two": "Joueur 2",
+  "ai_name": "Ordinateur",
+  "turn": "Au tour de : {player}",
+  "win_title": "{player} gagne !",
+  "draw_title": "Match nul",
+  "moves": "Coups joués : {count}"
+ },
+ "hangman": {
+  "attempts_left": "Essais restants : {count}",
+  "wrong_letters": "Lettres manquées : {letters}",
+  "no_wrong": "—",
+  "win_title": "Mot trouvé !",
+  "lose_title": "Perdu !",
+  "word_was": "Le mot était : {word}"
  }
 }

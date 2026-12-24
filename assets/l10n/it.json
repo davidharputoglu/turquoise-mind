@@ -4,7 +4,21 @@
   "cancel": "Annulla",
   "add": "Aggiungi",
   "delete": "Elimina",
-  "close": "Chiudi"
+  "close": "Chiudi",
+  "play_again": "Gioca ancora",
+  "back_to_menu": "Torna al menu",
+  "paused": "In pausa",
+  "resume": "Riprendi",
+  "rune_mode": "Stile runico",
+  "rune_mode_subtitle": "Conta per il punteggio runico",
+  "resume_saved_game": "Riprendi la partita in corso",
+  "or_new_game": "o nuova partita",
+  "abandon_title": "Nuova partita?",
+  "abandon_message": "La partita in corso andrà persa.",
+  "abandon_confirm": "Ricomincia",
+  "completed_time": "Tempo: {time}",
+  "completed_score": "Punteggio: {score} punti",
+  "start": "Gioca"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -13,6 +27,13 @@
  "theme": {
   "active_label": "Tema attivo: {name}",
   "turquoise": "Turchese",
+  "aquamarine": "Acquamarina",
+  "emerald": "Smeraldo",
+  "amethyst": "Ametista",
+  "ruby": "Rubino",
+  "sapphire": "Zaffiro",
+  "topaz": "Topazio",
+  "onyx": "Onice",
   "dark": "Scuro",
   "amoled": "Nero AMOLED",
   "custom": "Personalizzato",
@@ -78,7 +99,15 @@
   "mahjong_desc": "Elimina coppie di tessere",
   "solitaire": "Solitario",
   "solitaire_desc": "Klondike — ordina i 4 semi",
-  "settings": "Impostazioni"
+  "settings": "Impostazioni",
+  "taquin": "Rompicapo scorrevole",
+  "taquin_desc": "Rimetti le tessere in ordine",
+  "memory": "Memory",
+  "memory_desc": "Trova le coppie di carte",
+  "connect4": "4 in fila",
+  "connect4_desc": "Allinea 4 gettoni",
+  "hangman": "L'impiccato",
+  "hangman_desc": "Indovina la parola nascosta"
  },
  "rune_themes": {
   "title": "Temi rune",
@@ -90,6 +119,7 @@
   "unlock_by_completions": "Completa {count} partite con le rune",
   "unlock_by_score": "Raggiungi {score} punti con le rune",
   "theme_ottoman": "Ottomano",
+  "theme_turkey": "Turchia",
   "highscore_title": "Highscore Runico",
   "highscore_subtitle": "Migliori punteggi in stile turco — tutti i giochi",
   "highscore_empty": "Nessuna partita runica completata finora.",
@@ -113,7 +143,11 @@
   "theme_khwarazmian": "Corasmi",
   "theme_golden_horde": "Orda d'Oro",
   "theme_timurid": "Timuridi",
-  "theme_mughal": "Mogul"
+  "theme_mughal": "Mogul",
+  "highscore_game_taquin": "Rompicapo scorrevole",
+  "highscore_game_memory": "Memory",
+  "highscore_game_connect4": "4 in fila",
+  "highscore_game_hangman": "L'impiccato"
  },
  "game": {
   "back": "Indietro",
@@ -174,5 +208,41 @@
   "completed_title": "Cruciverba completato!",
   "completed_time": "Tempo: {time}",
   "completed_score": "Punteggio: {score} punti"
+ },
+ "taquin": {
+  "choose_size": "Scegli la dimensione",
+  "size_3": "3 × 3 — Facile",
+  "size_4": "4 × 4 — Difficile",
+  "moves": "{count} mosse",
+  "completed_title": "Rompicapo risolto!",
+  "completed_moves": "Mosse: {count}"
+ },
+ "memory": {
+  "choose_size": "Scegli la dimensione",
+  "size_6": "6 coppie — Facile",
+  "size_8": "8 coppie — Medio",
+  "pairs_found": "Coppie: {found}/{total}",
+  "attempts": "Tentativi: {count}",
+  "completed_title": "Tutte le coppie trovate!"
+ },
+ "connect4": {
+  "choose_mode": "Scegli la modalità",
+  "mode_vs_ai": "Contro il computer",
+  "mode_two_players": "Due giocatori",
+  "player_one": "Giocatore 1",
+  "player_two": "Giocatore 2",
+  "ai_name": "Computer",
+  "turn": "Turno di: {player}",
+  "win_title": "{player} vince!",
+  "draw_title": "Pareggio",
+  "moves": "Mosse giocate: {count}"
+ },
+ "hangman": {
+  "attempts_left": "Tentativi rimasti: {count}",
+  "wrong_letters": "Lettere sbagliate: {letters}",
+  "no_wrong": "—",
+  "win_title": "Parola trovata!",
+  "lose_title": "Hai perso!",
+  "word_was": "La parola era: {word}"
  }
 }
