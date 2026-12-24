@@ -11,8 +11,8 @@ import '../../models/app_locale.dart';
 import '../../models/built_in_translation_provider.dart';
 import '../../models/color_palette.dart';
 import '../../models/custom_translation_provider.dart';
-import '../../models/game_type.dart';
 import '../../models/rune_theme.dart';
+import '../../superwall_setup.dart';
 import '../legal/legal_screen.dart';
 import '../../widgets/empire_emblem_banner.dart';
 import '../../widgets/empire_flag_icon.dart';
@@ -416,11 +416,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 else
                   ...runeThemeManager.highscores.take(10).map((entry) {
-                    final gameKey = switch (entry.game) {
-                      GameType.sudoku => 'rune_themes.highscore_game_sudoku',
-                      GameType.crossword => 'rune_themes.highscore_game_crossword',
-                      GameType.mahjong => 'rune_themes.highscore_game_mahjong',
-                    };
+                    // Convention : une clé par jeu, nommée d'après
+                    // GameType.name (ex. highscore_game_sudoku).
+                    final gameKey =
+                        'rune_themes.highscore_game_${entry.game.name}';
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
@@ -436,6 +435,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+
+          // ============================ Upgrade ============================
+          const SuperwallUpgradeButton(),
 
           // ========================== Légal / À propos ==========================
           _SectionCard(

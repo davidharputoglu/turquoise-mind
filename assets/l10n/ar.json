@@ -4,7 +4,21 @@
   "cancel": "إلغاء",
   "add": "إضافة",
   "delete": "حذف",
-  "close": "إغلاق"
+  "close": "إغلاق",
+  "play_again": "العب مرة أخرى",
+  "back_to_menu": "العودة إلى القائمة",
+  "paused": "متوقف مؤقتًا",
+  "resume": "استئناف",
+  "rune_mode": "النمط الروني",
+  "rune_mode_subtitle": "يُحسب في النتيجة الرونية",
+  "resume_saved_game": "استئناف اللعبة الحالية",
+  "or_new_game": "أو لعبة جديدة",
+  "abandon_title": "لعبة جديدة؟",
+  "abandon_message": "ستفقد اللعبة الحالية.",
+  "abandon_confirm": "البدء من جديد",
+  "completed_time": "الوقت: {time}",
+  "completed_score": "النقاط: {score}",
+  "start": "ابدأ"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -78,7 +92,15 @@
   "mahjong_desc": "أزل أزواج القطع المتطابقة",
   "solitaire": "السوليتير",
   "solitaire_desc": "كلونديك — رتّب الأصناف الأربعة",
-  "settings": "الإعدادات"
+  "settings": "الإعدادات",
+  "taquin": "الأحجية المنزلقة",
+  "taquin_desc": "أعد المربعات إلى ترتيبها",
+  "memory": "الذاكرة",
+  "memory_desc": "اعثر على أزواج البطاقات",
+  "connect4": "أربعة في صف",
+  "connect4_desc": "اصطف أربع قطع",
+  "hangman": "الرجل المشنوق",
+  "hangman_desc": "خمّن الكلمة المخفية"
  },
  "rune_themes": {
   "title": "سمات الرونية",
@@ -113,7 +135,11 @@
   "theme_khwarazmian": "الخوارزميون",
   "theme_golden_horde": "الأردو الذهبي",
   "theme_timurid": "التيموريون",
-  "theme_mughal": "البابريون"
+  "theme_mughal": "البابريون",
+  "highscore_game_taquin": "الأحجية المنزلقة",
+  "highscore_game_memory": "الذاكرة",
+  "highscore_game_connect4": "أربعة في صف",
+  "highscore_game_hangman": "الرجل المشنوق"
  },
  "game": {
   "back": "رجوع",
@@ -174,5 +200,41 @@
   "completed_title": "اكتمل اللغز!",
   "completed_time": "الوقت: {time}",
   "completed_score": "النتيجة: {score} نقطة"
+ },
+ "taquin": {
+  "choose_size": "اختر الحجم",
+  "size_3": "3 × 3 — سهل",
+  "size_4": "4 × 4 — صعب",
+  "moves": "{count} حركة",
+  "completed_title": "تم حل الأحجية!",
+  "completed_moves": "الحركات: {count}"
+ },
+ "memory": {
+  "choose_size": "اختر الحجم",
+  "size_6": "6 أزواج — سهل",
+  "size_8": "8 أزواج — متوسط",
+  "pairs_found": "الأزواج: {found}/{total}",
+  "attempts": "المحاولات: {count}",
+  "completed_title": "تم العثور على كل الأزواج!"
+ },
+ "connect4": {
+  "choose_mode": "اختر الوضع",
+  "mode_vs_ai": "ضد الحاسوب",
+  "mode_two_players": "لاعبان",
+  "player_one": "اللاعب 1",
+  "player_two": "اللاعب 2",
+  "ai_name": "الحاسوب",
+  "turn": "دور: {player}",
+  "win_title": "فاز {player}!",
+  "draw_title": "تعادل",
+  "moves": "الحركات الملعوبة: {count}"
+ },
+ "hangman": {
+  "attempts_left": "المحاولات المتبقية: {count}",
+  "wrong_letters": "الحروف الخاطئة: {letters}",
+  "no_wrong": "—",
+  "win_title": "تم إيجاد الكلمة!",
+  "lose_title": "لقد خسرت!",
+  "word_was": "الكلمة كانت: {word}"
  }
 }

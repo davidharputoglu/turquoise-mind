@@ -1,8 +1,12 @@
-/// Les 3 modes de jeu proposés dans le menu principal de TurquoiseMind.
+/// Les modes de jeu proposés dans le menu principal de TurquoiseMind.
 enum GameType {
   sudoku,
   crossword,
-  mahjong;
+  mahjong,
+  taquin,
+  memory,
+  connect4,
+  hangman;
 
   /// Clé de traduction i18n (voir assets/l10n/*.json, section "main_menu").
   String get translationKey => 'main_menu.$name';

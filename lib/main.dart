@@ -9,6 +9,7 @@ import 'config/translation/translation_manager.dart';
 import 'config/watermark/watermark_manager.dart';
 import 'models/app_locale.dart';
 import 'screens/main_menu/main_menu_screen.dart';
+import 'superwall_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,8 @@ Future<void> main() async {
 
   final runeThemeManager = RuneThemeManager();
   await runeThemeManager.init();
+
+  configureSuperwall();
 
   runApp(
     MultiProvider(

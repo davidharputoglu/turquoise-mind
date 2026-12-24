@@ -4,7 +4,21 @@
   "cancel": "Cancelar",
   "add": "Adicionar",
   "delete": "Eliminar",
-  "close": "Fechar"
+  "close": "Fechar",
+  "play_again": "Jogar novamente",
+  "back_to_menu": "Voltar ao início",
+  "paused": "Em pausa",
+  "resume": "Continuar",
+  "rune_mode": "Estilo rúnico",
+  "rune_mode_subtitle": "Conta para a pontuação rúnica",
+  "resume_saved_game": "Continuar o jogo atual",
+  "or_new_game": "ou novo jogo",
+  "abandon_title": "Novo jogo?",
+  "abandon_message": "O jogo atual será perdido.",
+  "abandon_confirm": "Recomeçar",
+  "completed_time": "Tempo: {time}",
+  "completed_score": "Pontuação: {score} pontos",
+  "start": "Jogar"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -78,7 +92,15 @@
   "mahjong_desc": "Elimine pares de peças",
   "solitaire": "Solitário",
   "solitaire_desc": "Klondike — ordene os 4 naipes",
-  "settings": "Definições"
+  "settings": "Definições",
+  "taquin": "Quebra-cabeça deslizante",
+  "taquin_desc": "Coloque as peças na ordem",
+  "memory": "Memória",
+  "memory_desc": "Encontre os pares de cartas",
+  "connect4": "4 em linha",
+  "connect4_desc": "Alinhe 4 peças",
+  "hangman": "Forca",
+  "hangman_desc": "Adivinhe a palavra escondida"
  },
  "rune_themes": {
   "title": "Temas de runas",
@@ -113,7 +135,11 @@
   "theme_khwarazmian": "Corásmios",
   "theme_golden_horde": "Horda de Ouro",
   "theme_timurid": "Timúridas",
-  "theme_mughal": "Mogóis"
+  "theme_mughal": "Mogóis",
+  "highscore_game_taquin": "Quebra-cabeça deslizante",
+  "highscore_game_memory": "Memória",
+  "highscore_game_connect4": "4 em linha",
+  "highscore_game_hangman": "Forca"
  },
  "game": {
   "back": "Voltar",
@@ -174,5 +200,41 @@
   "completed_title": "Palavra cruzada concluída!",
   "completed_time": "Tempo: {time}",
   "completed_score": "Pontuação: {score} pontos"
+ },
+ "taquin": {
+  "choose_size": "Escolha o tamanho",
+  "size_3": "3 × 3 — Fácil",
+  "size_4": "4 × 4 — Difícil",
+  "moves": "{count} jogadas",
+  "completed_title": "Quebra-cabeça resolvido!",
+  "completed_moves": "Jogadas: {count}"
+ },
+ "memory": {
+  "choose_size": "Escolha o tamanho",
+  "size_6": "6 pares — Fácil",
+  "size_8": "8 pares — Médio",
+  "pairs_found": "Pares: {found}/{total}",
+  "attempts": "Tentativas: {count}",
+  "completed_title": "Todos os pares encontrados!"
+ },
+ "connect4": {
+  "choose_mode": "Escolha o modo",
+  "mode_vs_ai": "Contra o computador",
+  "mode_two_players": "Dois jogadores",
+  "player_one": "Jogador 1",
+  "player_two": "Jogador 2",
+  "ai_name": "Computador",
+  "turn": "Vez de: {player}",
+  "win_title": "{player} venceu!",
+  "draw_title": "Empate",
+  "moves": "Jogadas feitas: {count}"
+ },
+ "hangman": {
+  "attempts_left": "Tentativas restantes: {count}",
+  "wrong_letters": "Letras erradas: {letters}",
+  "no_wrong": "—",
+  "win_title": "Palavra encontrada!",
+  "lose_title": "Perdeu!",
+  "word_was": "A palavra era: {word}"
  }
 }

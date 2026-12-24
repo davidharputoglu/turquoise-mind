@@ -4,7 +4,21 @@
   "cancel": "İptal",
   "add": "Ekle",
   "delete": "Sil",
-  "close": "Kapat"
+  "close": "Kapat",
+  "play_again": "Tekrar oyna",
+  "back_to_menu": "Ana menüye dön",
+  "paused": "Duraklatıldı",
+  "resume": "Devam et",
+  "rune_mode": "Run stili",
+  "rune_mode_subtitle": "Run Yüksek Skoruna sayılır",
+  "resume_saved_game": "Devam eden oyunu sürdür",
+  "or_new_game": "veya yeni oyun",
+  "abandon_title": "Yeni oyun?",
+  "abandon_message": "Devam eden oyun kaybolacak.",
+  "abandon_confirm": "Yeniden başla",
+  "completed_time": "Süre: {time}",
+  "completed_score": "Puan: {score} puan",
+  "start": "Başla"
  },
  "app": {
   "name": "TurquoiseMind",
@@ -78,7 +92,15 @@
   "mahjong_desc": "Eşleşen taşları kaldırın",
   "solitaire": "Solitaire",
   "solitaire_desc": "Klondike — 4 rengi sırala",
-  "settings": "Ayarlar"
+  "settings": "Ayarlar",
+  "taquin": "Kaydırmalı Puzzle",
+  "taquin_desc": "Karoları yeniden sıraya dizin",
+  "memory": "Hafıza Oyunu",
+  "memory_desc": "Kart çiftlerini bulun",
+  "connect4": "4'lü Sıra",
+  "connect4_desc": "4 taşı yan yana dizin",
+  "hangman": "Adam Asmaca",
+  "hangman_desc": "Gizli kelimeyi tahmin edin"
  },
  "rune_themes": {
   "title": "Run temaları",
@@ -113,7 +135,11 @@
   "theme_khwarazmian": "Harzemşahlar",
   "theme_golden_horde": "Altın Orda",
   "theme_timurid": "Timurlular",
-  "theme_mughal": "Babürlüler"
+  "theme_mughal": "Babürlüler",
+  "highscore_game_taquin": "Kaydırmalı Puzzle",
+  "highscore_game_memory": "Hafıza Oyunu",
+  "highscore_game_connect4": "4'lü Sıra",
+  "highscore_game_hangman": "Adam Asmaca"
  },
  "game": {
   "back": "Geri",
@@ -174,5 +200,41 @@
   "completed_title": "Bulmaca tamamlandı!",
   "completed_time": "Süre: {time}",
   "completed_score": "Skor: {score} puan"
+ },
+ "taquin": {
+  "choose_size": "Boyut seçin",
+  "size_3": "3 × 3 — Kolay",
+  "size_4": "4 × 4 — Zor",
+  "moves": "{count} hamle",
+  "completed_title": "Puzzle çözüldü!",
+  "completed_moves": "Hamle: {count}"
+ },
+ "memory": {
+  "choose_size": "Boyut seçin",
+  "size_6": "6 çift — Kolay",
+  "size_8": "8 çift — Orta",
+  "pairs_found": "Çiftler: {found}/{total}",
+  "attempts": "Deneme: {count}",
+  "completed_title": "Tüm çiftler bulundu!"
+ },
+ "connect4": {
+  "choose_mode": "Mod seçin",
+  "mode_vs_ai": "Bilgisayara karşı",
+  "mode_two_players": "İki oyuncu",
+  "player_one": "Oyuncu 1",
+  "player_two": "Oyuncu 2",
+  "ai_name": "Bilgisayar",
+  "turn": "Sıra: {player}",
+  "win_title": "{player} kazandı!",
+  "draw_title": "Berabere",
+  "moves": "Oynanan hamle: {count}"
+ },
+ "hangman": {
+  "attempts_left": "Kalan hak: {count}",
+  "wrong_letters": "Yanlış harfler: {letters}",
+  "no_wrong": "—",
+  "win_title": "Kelime bulundu!",
+  "lose_title": "Kaybettiniz!",
+  "word_was": "Kelime şuydu: {word}"
  }
 }
