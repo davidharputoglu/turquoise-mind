@@ -9,12 +9,11 @@
 #   TurquoiseMind-<v>-linux-<arch>.deb
 #   TurquoiseMind-<v>-linux-<arch>.rpm
 #   TurquoiseMind-<v>-linux-<arch>.AppImage
-#   TurquoiseMind-<v>-linux-<arch>-installer.sh   (auto-extractible : contient
-#       le .deb, le .rpm, l'AppImage, le code source et l'icône ; menu selon
-#       la famille de distribution, choix du dossier et de la langue)
 #   TurquoiseMind-<v>-linux-<arch>-portable.tar.gz
 #
 # Avec --with-source, copie aussi l'archive du code source dans --out.
+# L'installateur universel .sh est assemblé par packaging/linux/make-installer.sh
+# à partir des paquets x64 et arm64.
 #
 # Outils requis : dpkg-deb, rpmbuild, curl, tar, gzip, git et les outils Flutter
 # Linux (clang, cmake, ninja, GTK 3) pour le build en amont.
@@ -147,7 +146,7 @@ Section: games
 Priority: optional
 Architecture: $DEB_ARCH
 Installed-Size: $INSTALLED_KB
-Depends: libgtk-3-0, libblkid1, liblzma5, libstdc++6
+Depends: libgtk-3-0 | libgtk-3-0t64, libblkid1, liblzma5, libstdc++6
 Maintainer: David HARPUTOGLU <kasparof57@gmail.com>
 Homepage: https://github.com/davidharputoglu/turquoise-mind
 Description: Jeu de puzzle aux couleurs de l'heritage turcique
@@ -282,7 +281,7 @@ ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" \
   "$APPDIR" "$OUT/$BASE_NAME.AppImage" >/dev/null
 chmod +x "$OUT/$BASE_NAME.AppImage"
 
-# ------------------------- Installateur interactif .sh -------------------------
+# ------------------------------ Archive du code source ------------------------------
 
 echo "==> Archive du code source"
 SOURCE_DIR="$WORK/source"
@@ -293,31 +292,6 @@ git -C "$REPO_ROOT" archive --format=tar.gz \
 if [ "$WITH_SOURCE" -eq 1 ]; then
   cp "$SOURCE_DIR/$SOURCE_NAME" "$OUT/$SOURCE_NAME"
 fi
-
-echo "==> Installateur .sh (auto-extractible : .deb, .rpm, AppImage, code source)"
-PAYLOAD_DIR="$WORK/payload"
-mkdir -p "$PAYLOAD_DIR"
-cp "$OUT/$BASE_NAME.deb" "$PAYLOAD_DIR/$BASE_NAME.deb"
-if [ -f "$OUT/$BASE_NAME.rpm" ]; then
-  cp "$OUT/$BASE_NAME.rpm" "$PAYLOAD_DIR/$BASE_NAME.rpm"
-fi
-cp "$OUT/$BASE_NAME.AppImage" "$PAYLOAD_DIR/$BASE_NAME.AppImage"
-cp "$SOURCE_DIR/$SOURCE_NAME" "$PAYLOAD_DIR/$SOURCE_NAME"
-cp "$ICON" "$PAYLOAD_DIR/icon.png"
-PAYLOAD_TGZ="$WORK/payload.tar.gz"
-tar -czf "$PAYLOAD_TGZ" -C "$PAYLOAD_DIR" .
-
-# En-tête du script avec la version, l'architecture et la version de Flutter
-# inscrites en dur (utilisées pour les noms de fichiers et le téléchargement
-# éventuel de Flutter).
-HEADER="$WORK/installer-header.sh"
-sed -e "s/@VERSION@/$VERSION/g" \
-    -e "s/@ARCH@/$ARCH/g" \
-    -e "s/@FLUTTER_VERSION@/$FLUTTER_VERSION/g" \
-    "$REPO_ROOT/packaging/linux/installer.sh" > "$HEADER"
-
-cat "$HEADER" "$PAYLOAD_TGZ" > "$OUT/$BASE_NAME-installer.sh"
-chmod +x "$OUT/$BASE_NAME-installer.sh"
 
 echo
 echo "Fichiers générés dans $OUT :"

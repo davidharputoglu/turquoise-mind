@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
-# TurquoiseMind — installateur Linux autonome (x86_64 et arm64).
+# TurquoiseMind — installateur Linux universel (x86_64 et ARM 64).
 #
-# Ce script contient, après la ligne __TURQUOISEMIND_PAYLOAD_BELOW__,
-# tous les fichiers de la release : paquet .deb, paquet .rpm, AppImage,
-# code source (.tar.gz) et icône. Une fois lancé, il détecte la famille
-# de la distribution (Debian, RPM, autre) et propose les formats adaptés :
+# Un seul fichier .sh pour toutes les distributions et les deux
+# architectures prises en charge (x86_64 et ARM 64 / aarch64).
+#
+# Ce script contient, après la ligne __TURQUOISEMIND_PAYLOAD_BELOW__ :
+#   x64/    paquets .deb, .rpm et AppImage pour x86_64
+#   arm64/  paquets .deb, .rpm et AppImage pour ARM 64
+#   source/ archive du code source (.tar.gz), commune aux deux
+#   icon.png
+#
+# Au lancement, il détecte l'architecture de la machine, vérifie les
+# bibliothèques système nécessaires (GTK 3, OpenGL/EGL, X11 ou Wayland),
+# puis la famille de la distribution (Debian, RPM, autre) et propose le
+# format adapté :
 #   Debian et dérivés : .deb, AppImage, code source (compilation locale)
 #   Red Hat et dérivés : .rpm, AppImage, code source
 #   Autres distributions : AppImage, code source
 #
-# Les placeholders @VERSION@, @ARCH@ et @FLUTTER_VERSION@ sont remplacés
-# par packaging/linux/package.sh au moment de la construction.
+# Les placeholders @VERSION@ et @FLUTTER_VERSION@ sont remplacés par
+# packaging/linux/make-installer.sh au moment de la construction.
 
 set -euo pipefail
 
@@ -19,14 +28,7 @@ DESKTOP_ID="turquoisemind"
 BIN_NAME="turquoise_mind"
 PKG_NAME="turquoisemind"
 VERSION="@VERSION@"
-ARCH="@ARCH@"
 FLUTTER_VERSION="@FLUTTER_VERSION@"
-
-BASE_NAME="$APP_NAME-$VERSION-linux-$ARCH"
-DEB_FILE="$BASE_NAME.deb"
-RPM_FILE="$BASE_NAME.rpm"
-APPIMAGE_FILE="$BASE_NAME.AppImage"
-SOURCE_FILE="$APP_NAME-$VERSION-source.tar.gz"
 
 INSTALL_DIR=""
 LANG_CHOICE=""
@@ -39,7 +41,7 @@ usage() {
   cat <<'EOF'
 TurquoiseMind — installateur Linux
 
-Usage : TurquoiseMind-<version>-linux-<arch>-installer.sh [options]
+Usage : TurquoiseMind-<version>-linux-installer.sh [options]\n\n  Un seul fichier pour x86_64 et ARM 64 (aarch64) et pour toutes les\n  distributions Linux (Debian, Red Hat, autres).
 
   --method <nom>    Méthode d'installation sans passer par le menu :
                     deb, rpm, appimage ou source.
@@ -129,7 +131,10 @@ msg() {
       source_building)      echo "Compilation en cours, cela peut prendre plusieurs minutes..." ;;
       source_build_failed)  echo "La compilation a échoué." ;;
       download_tool_missing) echo "curl ou wget est nécessaire pour télécharger Flutter." ;;
-      arch_mismatch)        printf "Ce fichier est prévu pour l'architecture %s, mais votre machine est en %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Architecture non prise en charge : %s. Ce fichier fonctionne sur x86_64 et aarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "Bibliothèques système manquantes : %s\n" "$arg" ;;
+      libs_stop)            echo "Installez ces bibliothèques puis relancez ce fichier." ;;
+      libs_pkg)             echo "Le gestionnaire de paquets peut les installer automatiquement ; l'installation continue." ;;
     esac ;;
     en) case "$key" in
       title)                echo "Installing TurquoiseMind $VERSION ($ARCH)" ;;
@@ -173,7 +178,10 @@ msg() {
       source_building)      echo "Building, this may take several minutes..." ;;
       source_build_failed)  echo "The build failed." ;;
       download_tool_missing) echo "curl or wget is required to download Flutter." ;;
-      arch_mismatch)        printf "This file is built for architecture %s, but your machine is %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Unsupported architecture: %s. This file works on x86_64 and aarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "Missing system libraries: %s\n" "$arg" ;;
+      libs_stop)            echo "Install these libraries, then run this file again." ;;
+      libs_pkg)             echo "The package manager can install them automatically; installation continues." ;;
     esac ;;
     tr) case "$key" in
       title)                echo "TurquoiseMind $VERSION ($ARCH) kurulumu" ;;
@@ -217,7 +225,10 @@ msg() {
       source_building)      echo "Derleniyor, bu birkaç dakika sürebilir..." ;;
       source_build_failed)  echo "Derleme başarısız oldu." ;;
       download_tool_missing) echo "Flutter indirmek için curl veya wget gerekir." ;;
-      arch_mismatch)        printf "Bu dosya %s mimarisi için hazırlandı, ancak makineniz %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Desteklenmeyen mimari: %s. Bu dosya x86_64 ve aarch64 (ARM 64) üzerinde çalışır.\n" "$arg" ;;
+      libs_missing)         printf "Eksik sistem kütüphaneleri: %s\n" "$arg" ;;
+      libs_stop)            echo "Bu kütüphaneleri kurun ve bu dosyayı yeniden çalıştırın." ;;
+      libs_pkg)             echo "Paket yöneticisi bunları otomatik kurabilir; kurulum devam ediyor." ;;
     esac ;;
     es) case "$key" in
       title)                echo "Instalación de TurquoiseMind $VERSION ($ARCH)" ;;
@@ -261,7 +272,10 @@ msg() {
       source_building)      echo "Compilando, puede tardar varios minutos..." ;;
       source_build_failed)  echo "La compilación ha fallado." ;;
       download_tool_missing) echo "Se necesita curl o wget para descargar Flutter." ;;
-      arch_mismatch)        printf "Este archivo es para la arquitectura %s, pero su máquina es %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Arquitectura no compatible: %s. Este archivo funciona en x86_64 y aarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "Bibliotecas del sistema que faltan: %s\n" "$arg" ;;
+      libs_stop)            echo "Instale estas bibliotecas y vuelva a ejecutar este archivo." ;;
+      libs_pkg)             echo "El gestor de paquetes puede instalarlas automáticamente; la instalación continúa." ;;
     esac ;;
     pt) case "$key" in
       title)                echo "Instalação do TurquoiseMind $VERSION ($ARCH)" ;;
@@ -305,7 +319,10 @@ msg() {
       source_building)      echo "Compilando, isso pode levar vários minutos..." ;;
       source_build_failed)  echo "A compilação falhou." ;;
       download_tool_missing) echo "curl ou wget é necessário para baixar o Flutter." ;;
-      arch_mismatch)        printf "Este arquivo é para a arquitetura %s, mas sua máquina é %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Arquitetura não suportada: %s. Este arquivo funciona em x86_64 e aarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "Bibliotecas do sistema em falta: %s\n" "$arg" ;;
+      libs_stop)            echo "Instale estas bibliotecas e execute este arquivo novamente." ;;
+      libs_pkg)             echo "O gerenciador de pacotes pode instalá-las automaticamente; a instalação continua." ;;
     esac ;;
     it) case "$key" in
       title)                echo "Installazione di TurquoiseMind $VERSION ($ARCH)" ;;
@@ -349,7 +366,10 @@ msg() {
       source_building)      echo "Compilazione in corso, può richiedere diversi minuti..." ;;
       source_build_failed)  echo "La compilazione non è riuscita." ;;
       download_tool_missing) echo "Serve curl o wget per scaricare Flutter." ;;
-      arch_mismatch)        printf "Questo file è per l'architettura %s, ma la tua macchina è %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "Architettura non supportata: %s. Questo file funziona su x86_64 e aarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "Librerie di sistema mancanti: %s\n" "$arg" ;;
+      libs_stop)            echo "Installa queste librerie e rilancia questo file." ;;
+      libs_pkg)             echo "Il gestore di pacchetti può installarle automaticamente; l'installazione continua." ;;
     esac ;;
     ar) case "$key" in
       title)                echo "تثبيت TurquoiseMind $VERSION ($ARCH)" ;;
@@ -393,7 +413,10 @@ msg() {
       source_building)      echo "جارٍ البناء، قد يستغرق عدة دقائق..." ;;
       source_build_failed)  echo "فشل البناء." ;;
       download_tool_missing) echo "يجب توفّر curl أو wget لتنزيل Flutter." ;;
-      arch_mismatch)        printf "هذا الملف مخصص لمعمارية %s، لكن جهازك يعمل بمعمارية %s.\n" "$arg" "$arg2" ;;
+      unsupported_arch)     printf "معمارية غير مدعومة: %s. يعمل هذا الملف على x86_64 وaarch64 (ARM 64).\n" "$arg" ;;
+      libs_missing)         printf "مكتبات النظام الناقصة: %s\n" "$arg" ;;
+      libs_stop)            echo "ثبّت هذه المكتبات ثم أعد تشغيل هذا الملف." ;;
+      libs_pkg)             echo "يمكن لمدير الحزم تثبيتها تلقائيًا؛ التثبيت مستمر." ;;
     esac ;;
   esac
 }
@@ -586,28 +609,101 @@ require_root() {
   exit 1
 }
 
-# ------------------------- Contrôle d'architecture -------------------------
+# -------------------- Architecture et bibliothèques système --------------------
 
-# Le script contient des binaires pour une seule architecture (celle du
-# fichier). Refuse de continuer si la machine n'est pas compatible.
+# L'archive contient les fichiers pour x86_64 et ARM 64. Choisit le dossier
+# correspondant à la machine. Les autres architectures sont refusées.
 MACHINE_ARCH="$(uname -m)"
 case "$MACHINE_ARCH" in
-  x86_64|amd64)  MACHINE_FAMILY="x64" ;;
-  aarch64|arm64) MACHINE_FAMILY="arm64" ;;
-  *)             MACHINE_FAMILY="$MACHINE_ARCH" ;;
+  x86_64|amd64)  ARCH="x64" ;;
+  aarch64|arm64) ARCH="arm64" ;;
+  *)
+    if [ -z "$LANG_CHOICE" ] || ! is_supported_lang "$LANG_CHOICE"; then
+      LANG_CHOICE="$(detect_lang)"
+    fi
+    msg unsupported_arch "$MACHINE_ARCH" >&2
+    exit 1
+    ;;
 esac
-if [ "$MACHINE_FAMILY" != "$ARCH" ]; then
-  case "$ARCH" in
-    x64)   EXPECTED_LABEL="x86_64 (x64)" ;;
-    arm64) EXPECTED_LABEL="aarch64 (arm64)" ;;
-    *)     EXPECTED_LABEL="$ARCH" ;;
-  esac
-  if [ -z "$LANG_CHOICE" ] || ! is_supported_lang "$LANG_CHOICE"; then
-    LANG_CHOICE="$(detect_lang)"
+
+BASE_NAME="$APP_NAME-$VERSION-linux-$ARCH"
+DEB_FILE="$BASE_NAME.deb"
+RPM_FILE="$BASE_NAME.rpm"
+APPIMAGE_FILE="$BASE_NAME.AppImage"
+SOURCE_FILE="$APP_NAME-$VERSION-source.tar.gz"
+
+# Vrai si la bibliothèque partagée (soname) est présente sur le système.
+lib_present() {
+  local soname="$1" dir
+  if command -v ldconfig >/dev/null 2>&1; then
+    ldconfig -p 2>/dev/null | awk -v lib="$soname" '$1 == lib { found = 1 } END { exit !found }'
+    return $?
   fi
-  msg arch_mismatch "$EXPECTED_LABEL" "$MACHINE_ARCH" >&2
-  exit 1
-fi
+  for dir in /lib /usr/lib /lib64 /usr/lib64 \
+             /lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu \
+             /lib/aarch64-linux-gnu /usr/lib/aarch64-linux-gnu; do
+    [ -e "$dir/$soname" ] && return 0
+  done
+  return 1
+}
+
+# Affiche la commande d'installation des bibliothèques selon la famille.
+print_libs_hint() {
+  case "$FAMILY" in
+    debian)
+      local gtk_pkg="libgtk-3-0" id="" ver=""
+      if [ -r /etc/os-release ]; then
+        id="$( . /etc/os-release 2>/dev/null; printf '%s' "${ID:-}" )"
+        ver="$( . /etc/os-release 2>/dev/null; printf '%s' "${VERSION_ID:-}" )"
+      fi
+      # Ubuntu 24.04+ et Debian 13+ utilisent le nom « t64 » pour GTK 3.
+      case "$id:$ver" in
+        ubuntu:2[4-9]*|ubuntu:[3-9][0-9]*|debian:1[3-9]*|debian:[2-9][0-9]*) gtk_pkg="libgtk-3-0t64" ;;
+      esac
+      echo "  Debian/Ubuntu : sudo apt-get install -y $gtk_pkg libgl1 libegl1 libx11-6 libwayland-client0 libwayland-egl1" >&2
+      ;;
+    rpm)
+      echo "  Fedora/RHEL   : sudo dnf install -y gtk3 mesa-libGL mesa-libEGL libX11 libwayland-client libwayland-egl" >&2
+      ;;
+    *)
+      echo "  Autres        : gtk3, Mesa (OpenGL/EGL), libX11, libwayland-client, libwayland-egl" >&2
+      ;;
+  esac
+}
+
+# Vérifie les bibliothèques dont l'application a besoin pour démarrer :
+# GTK 3 (et ses dépendances), OpenGL/EGL, puis X11 ou Wayland selon la
+# session graphique. Si une session n'est pas visible (SSH...), X11 et
+# Wayland ne sont pas exigés.
+check_runtime_libraries() {
+  local missing=() lib session="${XDG_SESSION_TYPE:-}"
+  for lib in libgtk-3.so.0 libgdk-3.so.0 libglib-2.0.so.0 \
+             libpango-1.0.so.0 libcairo.so.2 libgdk_pixbuf-2.0.so.0 \
+             libstdc++.so.6; do
+    lib_present "$lib" || missing+=("$lib")
+  done
+  if ! lib_present libGL.so.1 && ! lib_present libEGL.so.1; then
+    missing+=("libGL.so.1 / libEGL.so.1 (OpenGL)")
+  fi
+  if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "$session" = "wayland" ]; then
+    lib_present libwayland-client.so.0 || missing+=("libwayland-client.so.0 (Wayland)")
+    lib_present libwayland-egl.so.1 || missing+=("libwayland-egl.so.1 (Wayland EGL)")
+  elif [ -n "${DISPLAY:-}" ] || [ "$session" = "x11" ]; then
+    lib_present libX11.so.6 || missing+=("libX11.so.6 (X11)")
+  fi
+  if [ "${#missing[@]}" -eq 0 ]; then
+    return 0
+  fi
+  msg libs_missing "${missing[*]}" >&2
+  print_libs_hint
+  case "$METHOD" in
+    deb|rpm)
+      msg libs_pkg ;;
+    *)
+      msg libs_stop >&2
+      exit 1 ;;
+  esac
+}
 
 # ------------------------------ Désinstallation ------------------------------
 
@@ -698,11 +794,11 @@ if [ ! -f "$WORK/icon.png" ]; then
 fi
 
 case "$FAMILY" in
-  debian) [ -f "$WORK/$DEB_FILE" ] && OPTIONS+=("deb") ;;
-  rpm)    [ -f "$WORK/$RPM_FILE" ] && OPTIONS+=("rpm") ;;
+  debian) [ -f "$WORK/$ARCH/$DEB_FILE" ] && OPTIONS+=("deb") ;;
+  rpm)    [ -f "$WORK/$ARCH/$RPM_FILE" ] && OPTIONS+=("rpm") ;;
 esac
-[ -f "$WORK/$APPIMAGE_FILE" ] && OPTIONS+=("appimage")
-[ -f "$WORK/$SOURCE_FILE" ] && OPTIONS+=("source")
+[ -f "$WORK/$ARCH/$APPIMAGE_FILE" ] && OPTIONS+=("appimage")
+[ -f "$WORK/source/$SOURCE_FILE" ] && OPTIONS+=("source")
 
 if [ "${#OPTIONS[@]}" -eq 0 ]; then
   echo "Aucun fichier installable dans l'archive." >&2
@@ -755,14 +851,16 @@ ask_desktop_shortcut() {
   fi
 }
 
+check_runtime_libraries
+
 case "$METHOD" in
   deb)
     require_root
     msg pkg_installing
     if command -v apt-get >/dev/null 2>&1; then
-      $SUDO apt-get install -y "$WORK/$DEB_FILE"
+      $SUDO apt-get install -y "$WORK/$ARCH/$DEB_FILE"
     else
-      $SUDO dpkg -i "$WORK/$DEB_FILE" || $SUDO apt-get -f install -y
+      $SUDO dpkg -i "$WORK/$ARCH/$DEB_FILE" || $SUDO apt-get -f install -y
     fi
     save_state "deb"
     echo
@@ -774,11 +872,11 @@ case "$METHOD" in
     require_root
     msg pkg_installing
     if command -v dnf >/dev/null 2>&1; then
-      $SUDO dnf install -y --nogpgcheck "$WORK/$RPM_FILE"
+      $SUDO dnf install -y --nogpgcheck "$WORK/$ARCH/$RPM_FILE"
     elif command -v yum >/dev/null 2>&1; then
-      $SUDO yum install -y --nogpgcheck "$WORK/$RPM_FILE"
+      $SUDO yum install -y --nogpgcheck "$WORK/$ARCH/$RPM_FILE"
     else
-      $SUDO rpm -Uvh --replacepkgs "$WORK/$RPM_FILE"
+      $SUDO rpm -Uvh --replacepkgs "$WORK/$ARCH/$RPM_FILE"
     fi
     save_state "rpm"
     echo
@@ -803,7 +901,7 @@ case "$METHOD" in
     msg installing
     AP_IMAGE="$DEST_DIR/$APP_NAME.AppImage"
     mkdir -p "$DEST_DIR"
-    cp "$WORK/$APPIMAGE_FILE" "$AP_IMAGE"
+    cp "$WORK/$ARCH/$APPIMAGE_FILE" "$AP_IMAGE"
     chmod 755 "$AP_IMAGE"
     mkdir -p "$DEFAULT_BIN_DIR"
     ln -sf "$AP_IMAGE" "$DEFAULT_BIN_DIR/$DESKTOP_ID"
@@ -889,18 +987,14 @@ case "$METHOD" in
       FLUTTER_BIN="$FLUTTER_CACHE/flutter/bin/flutter"
     fi
 
-    case "$(uname -m)" in
-      x86_64|amd64)     FLUTTER_ARCH="x64" ;;
-      aarch64|arm64)    FLUTTER_ARCH="arm64" ;;
-      *) echo "Architecture non prise en charge : $(uname -m)" >&2; exit 1 ;;
-    esac
+    FLUTTER_ARCH="$ARCH"
 
     BUILD_ROOT="$CACHE_ROOT/build"
     SRC_DIR="$BUILD_ROOT/TurquoiseMind-$VERSION"
     msg installing
     rm -rf "$SRC_DIR"
     mkdir -p "$BUILD_ROOT"
-    tar -xzf "$WORK/$SOURCE_FILE" -C "$BUILD_ROOT"
+    tar -xzf "$WORK/source/$SOURCE_FILE" -C "$BUILD_ROOT"
     msg source_building
     if ! (cd "$SRC_DIR" && "$FLUTTER_BIN" pub get && "$FLUTTER_BIN" build linux --release); then
       msg source_build_failed >&2

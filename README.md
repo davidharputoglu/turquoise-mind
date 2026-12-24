@@ -122,9 +122,9 @@ flutter build windows --release
 
 ### Installateurs (releases GitHub)
 
-Les releases GitHub contiennent Windows (`.exe` avec choix du dossier et de la langue, `.zip` portable) et Linux x86_64 et ARM 64 (`.deb`, `.rpm`, `.AppImage`, `.sh`, `portable.tar.gz`).
+Les releases GitHub contiennent Windows (`.exe` avec choix du dossier et de la langue, `.zip` portable) et Linux x86_64 et ARM 64 (`.deb`, `.rpm`, `.AppImage`, `portable.tar.gz`), plus un installateur universel.
 
-Le fichier `...-installer.sh` est un installateur interactif tout-en-un. Il contient tous les fichiers et vérifie l'architecture de la machine (x86_64 ou ARM 64). Il détecte la famille de la distribution et affiche un menu :
+Le fichier `TurquoiseMind-...-linux-installer.sh` est un seul fichier pour toutes les distributions et les deux architectures : **x86_64** et **ARM 64** (aarch64 : Raspberry Pi 3 et plus, avec un système 64 bits). Les autres architectures (ARM 32 bits, etc.) sont refusées avec un message clair. Il contient tous les fichiers (paquets, AppImage, code source). Il détecte la famille de la distribution et affiche un menu :
 
 - **Debian et dérivés** (Debian, Ubuntu, Mint…) : `.deb`, `AppImage` ou `code source`.
 - **Red Hat / Fedora et dérivés** (RHEL, Rocky, AlmaLinux, SUSE…) : `.rpm`, `AppImage` ou `code source`.
@@ -135,6 +135,8 @@ Le fichier `...-installer.sh` est un installateur interactif tout-en-un. Il cont
 - `code source` : vérifie les outils de compilation (clang, cmake, ninja, GTK 3) et affiche la commande pour les installer s'ils manquent. Utilise Flutter s'il est installé, sinon propose de le télécharger (internet requis). Compile puis installe dans le dossier choisi.
 
 La langue du raccourci (7 langues) et le dossier d'installation sont demandés. Options : `--method`, `--dir`, `--lang`, `--no-desktop`, `--yes`, `--uninstall`.
+
+Avant d'installer, le `.sh` vérifie aussi les bibliothèques système nécessaires au démarrage : GTK 3 (et ses dépendances), OpenGL/EGL, et X11 ou Wayland selon la session graphique. Si une bibliothèque manque, il affiche son nom et la commande pour l'installer (`apt-get` ou `dnf`). Pour `AppImage` et `code source`, il s'arrête et demande de relancer après installation. Pour `.deb` et `.rpm`, il prévient et continue : le gestionnaire de paquets installe les dépendances.
 
 ## 🏗️ Architecture
 

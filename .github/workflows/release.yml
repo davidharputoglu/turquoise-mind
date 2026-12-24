@@ -111,7 +111,7 @@ jobs:
           if-no-files-found: error
 
   linux-x64:
-    name: Linux x86_64 (.deb, .rpm, .AppImage, .sh, sources)
+    name: Linux x86_64 (.deb, .rpm, .AppImage, portable, sources)
     needs: prepare
     runs-on: ubuntu-22.04
     steps:
@@ -160,7 +160,7 @@ jobs:
           if-no-files-found: error
 
   linux-arm64:
-    name: Linux ARM 64 (Raspberry Pi 3+, .deb, .rpm, .AppImage, .sh)
+    name: Linux ARM 64 (Raspberry Pi 3+, .deb, .rpm, .AppImage)
     needs: prepare
     # Serveur ARM 64 natif de GitHub (disponible pour les dépôts publics).
     runs-on: ubuntu-24.04-arm
@@ -201,9 +201,45 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  installer:
+    name: Installateur Linux universel (.sh x86_64 + ARM 64)
+    needs: [prepare, linux-x64, linux-arm64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les paquets Linux x86_64
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x64
+          path: dist/x64
+
+      - name: Récupérer les paquets Linux ARM 64
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm64
+          path: dist/arm64
+
+      - name: Assembler l'installateur universel
+        run: |
+          packaging/linux/make-installer.sh \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --flutter-version "${{ env.FLUTTER_VERSION }}" \
+            --x64 dist/x64 \
+            --arm64 dist/arm64 \
+            --source "dist/x64/TurquoiseMind-${{ needs.prepare.outputs.version }}-source.tar.gz" \
+            --out dist/installer
+
+      - name: Publier l'installateur universel comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installer
+          path: dist/installer/*
+          if-no-files-found: error
+
   release:
     name: Publier la release GitHub
-    needs: [prepare, windows, linux-x64, linux-arm64]
+    needs: [prepare, windows, linux-x64, linux-arm64, installer]
     if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -229,14 +265,16 @@ jobs:
             - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-setup.exe` — installateur (choix du dossier et de la langue)
             - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-portable.zip` — version portable
 
-            ### Linux (x86_64)
+            ### Linux — installateur universel (x86_64 et ARM 64)
+            - `TurquoiseMind-...-linux-installer.sh` — un seul fichier pour toutes les distributions et les deux architectures. Il contient le `.deb`, le `.rpm`, l'AppImage et le code source. Il détecte la distribution (Debian, Red Hat, autre) et les bibliothèques système (GTK 3, OpenGL/EGL, X11 ou Wayland), puis propose le format, le dossier d'installation et la langue.
+
+            ### Linux x86_64
             - `.deb`, `.rpm` — paquets système (installation dans `/opt/turquoisemind`, commande `turquoisemind`)
             - `.AppImage` — exécutable unique
-            - `...-installer.sh` — installateur interactif tout-en-un : choisit `.deb` / `.rpm` / `.AppImage` / `code source (compilation)` selon la distribution, avec dossier d'installation et langue au choix. Le `.sh` contient tous les fichiers nécessaires.
             - `...-portable.tar.gz` — version portable (dossier à décompresser, sans installation)
 
             ### Linux ARM 64 (Raspberry Pi 3 et plus, système 64 bits)
-            - `.deb`, `.rpm`, `.AppImage`, `...-installer.sh`, `...-portable.tar.gz`
+            - `.deb`, `.rpm`, `.AppImage`, `...-portable.tar.gz`
 
             ### Code source
             - `TurquoiseMind-...-source.tar.gz` et `.zip`
