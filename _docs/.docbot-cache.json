@@ -1,283 +1,36 @@
 {
   "entries": {
-    "android/app/build.gradle.kts": {
+    "android/settings.gradle.kts": {
       "description": {
         "classes": [],
-        "extraction_quality": "regex_fallback",
-        "file_path": "android/app/build.gradle.kts",
+        "extraction_quality": "raw_source",
+        "file_path": "android/settings.gradle.kts",
         "functions": [],
         "language": "Kotlin",
         "overview": {
           "key_responsibilities": [
-            "Provide a Properties instance (keystoreProperties) to hold keystore-related key/value pairs for the build.",
-            "Provide a file reference (keystorePropertiesFile) that resolves to the root project's key.properties file.",
-            "Expose a consistent location and container for keystore configuration so build logic can read signing credentials."
+            "Read the flutter.sdk property from local.properties and require that it is set.",
+            "Include the Flutter tools Gradle build located at the Flutter SDK path under packages/flutter_tools/gradle.",
+            "Declare repositories (Google, Maven Central, Gradle Plugin Portal) for resolving Gradle plugins.",
+            "Declare plugin coordinates and versions, with selective apply false for plugins intended for subprojects.",
+            "Include the \":app\" module in the Gradle project."
           ],
           "notable_patterns": [
-            "Defines module-level constants for build configuration",
-            "Uses java.util.Properties as a container for externalized configuration",
-            "References the rootProject file system to locate a key.properties file"
+            "Uses the Gradle Kotlin DSL (settings.gradle.kts) structure with pluginManagement and plugins blocks.",
+            "Reads configuration from local.properties at settings time to locate the Flutter SDK.",
+            "Declares plugin versions centrally and uses apply false to make plugins available to subprojects without applying them immediately.",
+            "Includes an external build via includeBuild to integrate Flutter toolings into the Gradle build."
           ],
-          "summary": "This Kotlin Gradle build script file declares module-level artifacts used for handling keystore configuration for the Android project. It creates a Properties instance intended to hold keystore-related key/value pairs and defines a File reference that points to a key.properties file located at the root of the Gradle project. These constants are positioned for use elsewhere in the build script or the build logic to read, load, or reference signing credentials and related configuration stored outside of source code.\n\nThe file does not declare classes, functions, or methods; instead it exposes two top-level constants that provide a ready Properties container and a standardized location for the keystore properties file so other parts of the build can access and populate signing configuration consistently.\n"
+          "summary": "This Gradle Kotlin settings file configures Gradle plugin management and project inclusion for an Android project that integrates Flutter. It reads the Flutter SDK path from local.properties, uses that path to include the Flutter tools Gradle build, and declares the repositories to resolve plugins. The file also declares the plugins block with explicit plugin coordinates and versions (including the Flutter plugin loader, Android application plugin and Kotlin Android plugin) and marks some plugins with apply false so they are available to subprojects but not applied at the settings level. Finally, it includes the \":app\" module in the project structure.\n"
         },
         "schema_version": "2.0.0",
-        "tokens_input": 340,
-        "tokens_output": 409
-      },
-      "extraction_quality": "regex_fallback",
-      "generated_at": "2026-12-24T17:22:43Z",
-      "model": "gpt-5-mini",
-      "source_sha": "f9e56e6e9ea4106c05b2214701aaa1bafed94530"
-    },
-    "android/app/src/main/kotlin/com/davidharputoglu/turquoisemind/MainActivity.kt": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "android/app/src/main/kotlin/com/davidharputoglu/turquoisemind/MainActivity.kt",
-        "functions": [],
-        "language": "Kotlin",
-        "overview": {
-          "key_responsibilities": [
-            "Provide the Android activity class named MainActivity within the com.davidharputoglu.turquoisemind package.",
-            "Inherit from FlutterActivity to host the Flutter engine and render Flutter UI within the Android activity lifecycle.",
-            "Serve as the designated entry point for launching the Flutter portion of the app on Android devices."
-          ],
-          "notable_patterns": [
-            "Extends FlutterActivity from the Flutter Android embedding API",
-            "Single-purpose Kotlin source file with a package declaration and a single activity class"
-          ],
-          "summary": "This Kotlin source file declares the Android entry point for the app by defining MainActivity in the com.davidharputoglu.turquoisemind package. MainActivity subclasses FlutterActivity from the Flutter Android embedding, which integrates a Flutter UI into the Android activity lifecycle and provides the host activity that displays Flutter content. The file is concise and focused solely on establishing the Activity class that the Android system can launch to run the Flutter portion of the application.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 466,
-        "tokens_output": 289
+        "tokens_input": 589,
+        "tokens_output": 393
       },
       "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:42Z",
+      "generated_at": "2026-12-24T17:55:18Z",
       "model": "gpt-5-mini",
-      "source_sha": "7731b7356c3628facbdbdba2cd004fc78ba9bb65"
-    },
-    "lib/main.dart": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "lib/main.dart",
-        "functions": [],
-        "language": "Dart",
-        "overview": {
-          "key_responsibilities": [
-            "Initialize application-wide managers (ThemeManager, WatermarkManager, TranslationManager, LocalizationManager, RuneThemeManager) before the app runs.",
-            "Instantiate and provide an AppUpdateService to the widget tree and start its background update process without blocking the UI.",
-            "Register the initialized managers and services with Provider using MultiProvider so they are available via context throughout the app.",
-            "Configure the root MaterialApp (TurquoiseMindApp) with theme, locale, supported locales, localization delegates, and the main menu screen as home."
-          ],
-          "notable_patterns": [
-            "Asynchronous initialization of multiple managers before runApp is called.",
-            "Dependency injection into the widget tree using Provider (MultiProvider and ChangeNotifierProvider.value).",
-            "Separation of initialization logic in main and UI composition in a StatelessWidget (TurquoiseMindApp).",
-            "Use of localization delegates and mapping of AppLocale enum values to supported locales."
-          ],
-          "summary": "This file contains the application's entry point and the root Flutter widget. The main function performs asynchronous initialization of multiple configuration and state managers (theme, watermark, translation, localization, rune themes) and an app update service, registers them with Provider via a MultiProvider, configures a third-party feature with configureSuperwall(), and starts the Flutter application. The TurquoiseMindApp widget builds a MaterialApp configured with the current theme and locale taken from the respective managers, exposes supported locales, localization delegates, and sets MainMenuScreen as the home screen.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 916,
-        "tokens_output": 390
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:43Z",
-      "model": "gpt-5-mini",
-      "source_sha": "9c20d70425415bb37e49c2c907ae04d3a0b65bea"
-    },
-    "lib/screens/settings/settings_screen.dart": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "lib/screens/settings/settings_screen.dart",
-        "functions": [],
-        "language": "Dart",
-        "overview": {
-          "key_responsibilities": [
-            "Render a settings ListView with sections for language, appearance, watermark and related configuration.",
-            "Allow the user to change the application locale by interacting with LocalizationManager via ChoiceChips.",
-            "Allow the user to change the app theme type or choose a custom seed palette via ThemeManager and a color-preset dialog.",
-            "Manage watermark behavior including toggling enable/disable and adding new phrases, translating input text using TranslationManager before adding to WatermarkManager.",
-            "Obtain and react to state from multiple providers (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, AppUpdateService) and update UI accordingly."
-          ],
-          "notable_patterns": [
-            "Uses the Provider package for dependency injection and state access (context.watch/context.read).",
-            "Performs asynchronous operations in the UI flow (await translation and manager updates).",
-            "Manages a TextEditingController lifecycle by creating it in state and disposing it in dispose().",
-            "Uses material widgets like ChoiceChip, SwitchListTile, AlertDialog, and showDialog for interactive selections."
-          ],
-          "summary": "This file defines a SettingsScreen StatefulWidget that presents a comprehensive settings UI for the app. The screen reads and writes application state through multiple manager classes obtained from Provider (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, AppUpdateService) and exposes controls for language selection, visual theme selection (including a custom color-palette picker), watermark management (enable/disable and add phrases), and other appearance-related options. The stateful implementation maintains a TextEditingController for user input of custom watermark phrases and performs asynchronous operations such as translating a phrase to Turkish before adding it to the watermark manager.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 1910,
-        "tokens_output": 501
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:43Z",
-      "model": "gpt-5-mini",
-      "source_sha": "5fbe507048b0ba5d4e2944d6874f4855fd771dbc"
-    },
-    "lib/services/app_update_service.dart": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "lib/services/app_update_service.dart",
-        "functions": [],
-        "language": "Dart",
-        "overview": {
-          "key_responsibilities": [
-            "Maintain observable update state via UpdateState and notify listeners when state changes.",
-            "Configure and manage an AppSelfUpdate instance for GitHub release checks and signed installer verification using compile-time public keys.",
-            "Schedule and perform periodic and manual update checks, with an initial delayed check at startup.",
-            "Handle platform-specific installation flows, including Android APK installer integration, permission handling, and persistence of Android-specific retry settings.",
-            "Manage lifecycle-related resources: timers, stream subscriptions, installer instances, and WidgetsBinding observation."
-          ],
-          "notable_patterns": [
-            "Implements ChangeNotifier and WidgetsBindingObserver to integrate with Flutter state and lifecycle.",
-            "Extensive use of async/await for asynchronous initialization, checks, and persistence.",
-            "Platform-aware behavior using dart:io Platform checks to adapt installer and readiness logic.",
-            "Reads configuration from compile-time environment variables for public keys.",
-            "Uses third-party packages: app_self_update for update logic, package_info_plus for app version, and shared_preferences for persistent settings."
-          ],
-          "summary": "This Dart file implements an AppUpdateService responsible for automatic update checks and installations for the TurquoiseMind application. It exposes an UpdateState enum describing the observable state of the updater (disabled, idle, checking, downloading, installing, readyToInstall, needsPermission, error) and a ChangeNotifier-based AppUpdateService class that integrates with Flutter's WidgetsBinding lifecycle. The service reads public keys from compile-time environment variables, queries package information, configures an AppSelfUpdate instance for GitHub releases, and supports platform-specific behaviors (notably Android APK installation and notification handling).\n\nThe service schedules periodic checks (every six hours), performs an initial delayed check at startup, persists an Android-specific preference about retrying with a confirmation box, and observes application lifecycle changes to coordinate unattended or attended installations. It also handles installer readiness checks, temporary file cleanup, and reporting installation results via listeners, while exposing properties such as current state, whether updates are enabled, permission requirements, and the available version.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 2321,
-        "tokens_output": 498
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:44Z",
-      "model": "gpt-5-mini",
-      "source_sha": "b49ecef76ebb6be9356b757f07f936cfaedd02a2"
-    },
-    "packaging/linux/installer.sh": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "packaging/linux/installer.sh",
-        "functions": [],
-        "language": "Shell",
-        "overview": {
-          "key_responsibilities": [
-            "Parse command-line options to choose installation method, target directory, language, desktop shortcut behavior, and uninstall mode.",
-            "Detect system language, architecture and distribution family to determine available installation formats and localized messages.",
-            "Provide multilingual user-facing messages through a centralized msg() function to guide interactive prompts and inform about progress, errors and next steps.",
-            "Handle installation flows for system packages (.deb/.rpm), user-directory installs, AppImage deployment, and source compilation (including Flutter download), as well as uninstallation.",
-            "Embed and extract a payload containing platform-specific artifacts (x64/, arm64/, source/, icon.png) following a payload marker in the script."
-          ],
-          "notable_patterns": [
-            "POSIX-style argument parsing using a while loop and case statements.",
-            "Centralized localization: msg() selects language-specific strings based on LANG_CHOICE with support for multiple languages.",
-            "Defensive shell settings enabled (set -euo pipefail) to fail fast on errors and unset variables.",
-            "Runtime detection of locale, architecture and distribution family to adjust behavior and available installation methods.",
-            "Installer carries an embedded payload that contains architecture- and distro-targeted artifacts after a specific marker."
-          ],
-          "summary": "This shell script is a single-file Linux installer for the TurquoiseMind application that supports both x86_64 and ARM64 (aarch64) architectures and targets multiple Linux distributions. It embeds release artifacts (packages for x86_64 and ARM64, AppImages and source archive) after a payload marker and, when executed, detects the host architecture and distribution family, checks for required system libraries and tools, and drives an interactive or non-interactive installation flow. The installer offers system package installation (.deb/.rpm), a user-local installation mode, AppImage deployment, and building from source (including downloading Flutter when necessary), and it also supports uninstallation and several command-line options for automation.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 2478,
-        "tokens_output": 477
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:43Z",
-      "model": "gpt-5-mini",
-      "source_sha": "63e1e45b976c03c6fe076b44251bc731bc03c96a"
-    },
-    "packaging/linux/make-installer.sh": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "packaging/linux/make-installer.sh",
-        "functions": [],
-        "language": "Shell",
-        "overview": {
-          "key_responsibilities": [
-            "Parse and validate command-line arguments for version, x64/arm64 distribution directories, source tarball, output directory, and optional Flutter version.",
-            "Verify presence of required template, icon, and source files before proceeding.",
-            "Collect distribution artifacts (DEB, optional RPM, AppImage, portable tarball) for both x64 and arm64 into a temporary payload layout and copy the source archive and icon into the payload.",
-            "Create a compressed payload tarball, generate an installer header by substituting version variables into a template, and produce a self-extracting installer by concatenating the header and payload.",
-            "Manage a temporary working directory and ensure cleanup on exit, set executable permissions on the produced installer, and output the result in the requested output directory."
-          ],
-          "notable_patterns": [
-            "POSIX shell script using strict error handling (set -euo pipefail)",
-            "Command-line argument parsing via a while/case loop",
-            "Template substitution with sed to bake version information into the installer header",
-            "Creation of a self-extracting installer by concatenating a script header and a gzipped payload",
-            "Temporary workspace management with mktemp and trap for cleanup"
-          ],
-          "summary": "This shell script builds a self-extracting universal Linux installer for the TurquoiseMind application by collecting release artifacts for x86_64 and ARM64, a source archive, and an application icon, packaging them into a compressed payload and concatenating that payload onto a scripted installer header. It accepts command-line parameters for the release version, paths to the x64 and arm64 distribution directories, the source tarball, an output directory, and an optional Flutter version string; it verifies required files exist, copies the expected binaries and archives into a temporary payload directory, creates a tar.gz payload, substitutes the version and Flutter version into an installer template, and writes the final executable installer file to the specified output location.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 1481,
-        "tokens_output": 480
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:43Z",
-      "model": "gpt-5-mini",
-      "source_sha": "4c79e8213827d718ba945dd5b8b69d2c9d5f4b8b"
-    },
-    "windows/flutter/generated_plugin_registrant.cc": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "windows/flutter/generated_plugin_registrant.cc",
-        "functions": [],
-        "language": "C++",
-        "overview": {
-          "key_responsibilities": [
-            "Include the generated plugin registrant header to expose the RegisterPlugins function declaration.",
-            "Include the SteadfastDownloader plugin C API header to access the plugin registration function.",
-            "Define RegisterPlugins(flutter::PluginRegistry* registry) which calls the plugin C API registration function with a registrar obtained from the registry."
-          ],
-          "notable_patterns": [
-            "Provides a single registration entrypoint function for wiring native plugins into the Flutter Windows plugin registry",
-            "Uses a C-style plugin registration function (PluginCApiRegisterWithRegistrar) to register a plugin implementation"
-          ],
-          "summary": "This C++ source file defines the plugin registration entrypoint used by the Windows build of a Flutter application. It includes the generated_plugin_registrant.h header and the C API header for the SteadfastDownloader plugin, and it provides a single function, RegisterPlugins, that obtains a registrar from the provided flutter::PluginRegistry and uses it to register the SteadfastDownloader plugin implementation with the Flutter engine.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 501,
-        "tokens_output": 289
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:42Z",
-      "model": "gpt-5-mini",
-      "source_sha": "4d8d512ece4f47b4f278f80baf230832565f8154"
-    },
-    "windows/runner/main.cpp": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "raw_source",
-        "file_path": "windows/runner/main.cpp",
-        "functions": [],
-        "language": "C++",
-        "overview": {
-          "key_responsibilities": [
-            "Provide the Win32 entry point (wWinMain) for the application process.",
-            "Initialize COM for apartment-threaded use and uninitialize it on exit.",
-            "Attach to an existing console or create one when a debugger is present.",
-            "Create and hold a named mutex to enforce single-instance behavior while the app runs.",
-            "Set up a flutter::DartProject with command-line arguments, create the FlutterWindow, and run the Win32 message loop until application termination."
-          ],
-          "notable_patterns": [
-            "Uses Win32 APIs for process lifecycle management (AttachConsole, CreateMutexW, GetMessage/TranslateMessage/DispatchMessage).",
-            "Performs COM initialization with CoInitializeEx/CoUninitialize.",
-            "Integrates Flutter via flutter::DartProject and a FlutterWindow wrapper.",
-            "Implements single-instance enforcement using a named mutex."
-          ],
-          "summary": "This file defines the Win32 application entry point for a Flutter-based Windows application. It implements wWinMain which initializes COM, optionally attaches or creates a console when a debugger is present, creates a named mutex to enforce a single-instance behavior during the application's lifetime, configures a flutter::DartProject with command line arguments, constructs a FlutterWindow, and runs the standard Win32 message loop until the application exits. On shutdown it releases the single-instance mutex and uninitializes COM before returning an exit code.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 823,
-        "tokens_output": 372
-      },
-      "extraction_quality": "raw_source",
-      "generated_at": "2026-12-24T17:22:44Z",
-      "model": "gpt-5-mini",
-      "source_sha": "c412fb58a74c6040a5161d7a1285b519c84d4612"
+      "source_sha": "989ac5e463b472d59780570a3616e969e3a728f0"
     }
   },
   "schema_version": "1.0.0"
