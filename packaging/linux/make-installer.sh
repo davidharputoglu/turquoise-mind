@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # TurquoiseMind — assemblage de l'installateur Linux universel .sh.
 #
-# Réunit les paquets x86_64 et ARM 64, l'archive du code source et l'icône
-# dans un seul fichier auto-extractible :
+# Réunit les paquets x86_64 et ARM 64 (dont l'archive portable pour le
+# dossier utilisateur), l'archive du code source et l'icône dans un seul
+# fichier auto-extractible :
 #   TurquoiseMind-<v>-linux-installer.sh
 #
 # Usage :
@@ -80,6 +81,9 @@ for arch in x64 arm64; do
     echo "AVERTISSEMENT : pas de .rpm pour $arch, il ne sera pas proposé." >&2
   fi
   copy_required "$dir/$base.AppImage" "$dest"
+  # Archive pour l'installation dans le dossier utilisateur (mises à jour
+  # automatiques) et pour la mise à jour des installations en dossier.
+  copy_required "$dir/$base-portable.tar.gz" "$dest"
 done
 
 cp "$SOURCE_TGZ" "$PAYLOAD/source/$APP_NAME-$VERSION-source.tar.gz"

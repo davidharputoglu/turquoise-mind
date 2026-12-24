@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +11,7 @@ import 'config/translation/translation_manager.dart';
 import 'config/watermark/watermark_manager.dart';
 import 'models/app_locale.dart';
 import 'screens/main_menu/main_menu_screen.dart';
+import 'services/app_update_service.dart';
 import 'superwall_setup.dart';
 
 Future<void> main() async {
@@ -29,6 +32,8 @@ Future<void> main() async {
   final runeThemeManager = RuneThemeManager();
   await runeThemeManager.init();
 
+  final updateService = AppUpdateService(localization: localizationManager);
+
   configureSuperwall();
 
   runApp(
@@ -39,10 +44,14 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: translationManager),
         ChangeNotifierProvider.value(value: localizationManager),
         ChangeNotifierProvider.value(value: runeThemeManager),
+        ChangeNotifierProvider.value(value: updateService),
       ],
       child: const TurquoiseMindApp(),
     ),
   );
+
+  // Vérifie et installe les mises à jour en arrière-plan, sans bloquer le menu.
+  unawaited(updateService.start());
 }
 
 class TurquoiseMindApp extends StatelessWidget {

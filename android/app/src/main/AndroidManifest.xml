@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Accès réseau pour les mises à jour et la traduction. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Mise à jour automatique de l'APK distribué sur GitHub (hors Google Play). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+    <!-- Notifications facultatives de fin de mise à jour (Android 13+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="TurquoiseMind"
         android:name="${applicationName}"

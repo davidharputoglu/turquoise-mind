@@ -62,3 +62,46 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+; Relance après une mise à jour silencieuse, sauf si /NORELAUNCH est passé
+; (mise à jour appliquée à la fermeture du jeu, sans relance).
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: ShouldRelaunch
+
+[Code]
+function HasSwitch(const Name: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), Name) = 0 then Result := True;
+end;
+
+function ShouldRelaunch: Boolean;
+begin
+  Result := HasSwitch('/UPDATE') and not HasSwitch('/NORELAUNCH');
+end;
+
+function InitializeSetup: Boolean;
+var
+  Waited: Integer;
+begin
+  Result := True;
+  // Mise à jour automatique (/UPDATE) : le jeu est encore ouvert. On attend
+  // qu'il se ferme (mutex créé par le lanceur Windows), sans aucune fenêtre.
+  // L'installateur est lancé à la fermeture du jeu : 2 minutes suffisent
+  // largement. Au-delà, on abandonne : le prochain démarrage réessaiera.
+  if HasSwitch('/UPDATE') then
+  begin
+    Waited := 0;
+    while CheckForMutexes('TurquoiseMind.SingleInstance') do
+    begin
+      if Waited >= 240 then
+      begin
+        Result := False;
+        Exit;
+      end;
+      Sleep(500);
+      Waited := Waited + 1;
+    end;
+  end;
+end;

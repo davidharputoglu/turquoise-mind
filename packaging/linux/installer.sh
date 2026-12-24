@@ -47,9 +47,11 @@ Usage : TurquoiseMind-<version>-linux-installer.sh [options]
   distributions Linux (Debian, Red Hat, autres).
 
   --method <nom>    Méthode d'installation sans passer par le menu :
-                    deb, rpm, appimage ou source.
+                    deb, rpm, user, appimage ou source.
                     (deb : Debian et dérivés ; rpm : Red Hat et dérivés.)
-  --dir <dossier>   Dossier d'installation (AppImage et code source).
+                    user : dossier personnel, sans administrateur, avec
+                    mises à jour automatiques (recommandé).
+  --dir <dossier>   Dossier d'installation (user, AppImage et code source).
   --lang <code>     Langue du raccourci bureau : fr, en, tr, es, pt, it, ar.
   --no-desktop      Ne pas créer de raccourci dans le menu applications.
   --yes             Répondre oui par défaut à toutes les questions.
@@ -105,6 +107,7 @@ msg() {
       method_deb)           echo "Paquet .deb (installation système)" ;;
       method_rpm)           echo "Paquet .rpm (installation système)" ;;
       method_appimage)      echo "AppImage (fichier unique, sans installation système)" ;;
+      method_user)          echo "Dossier utilisateur (sans mot de passe, mises à jour automatiques)" ;;
       method_source)        echo "Code source (compilation locale)" ;;
       choice_prompt)        printf "Votre choix [%s] : " "$arg" ;;
       bad_choice)           echo "Choix invalide, valeur par défaut utilisée." ;;
@@ -126,6 +129,8 @@ msg() {
       bad_method)           echo "Méthode inconnue ou non disponible sur cette distribution : $arg" ;;
       cancelled)            echo "Installation annulée." ;;
       need_root)            echo "Droits administrateur requis (root ou sudo) pour installer ce paquet." ;;
+      user_root)            echo "N'utilisez pas sudo : cette installation se fait dans votre dossier personnel." ;;
+      user_dir_busy)        echo "Ce dossier contient déjà d'autres fichiers. Choisissez un autre dossier." ;;
       pkg_installing)       echo "Installation du paquet système..." ;;
       pkg_done)             echo "Paquet installé. Désinstallation : avec votre gestionnaire de paquets (paquet turquoisemind)." ;;
       tools_missing)        printf "Outils manquants pour compiler : %s\n" "$arg" ;;
@@ -152,6 +157,7 @@ msg() {
       method_deb)           echo ".deb package (system install)" ;;
       method_rpm)           echo ".rpm package (system install)" ;;
       method_appimage)      echo "AppImage (single file, no system install)" ;;
+      method_user)          echo "User folder (no password, automatic updates)" ;;
       method_source)        echo "Source code (local build)" ;;
       choice_prompt)        printf "Your choice [%s] : " "$arg" ;;
       bad_choice)           echo "Invalid choice, default used." ;;
@@ -173,6 +179,8 @@ msg() {
       bad_method)           echo "Unknown method or not available on this distribution: $arg" ;;
       cancelled)            echo "Installation cancelled." ;;
       need_root)            echo "Administrator rights (root or sudo) are required to install this package." ;;
+      user_root)            echo "Do not use sudo: this install goes into your own home folder." ;;
+      user_dir_busy)        echo "This folder already contains other files. Choose another folder." ;;
       pkg_installing)       echo "Installing the system package..." ;;
       pkg_done)             echo "Package installed. To remove it, use your package manager (package turquoisemind)." ;;
       tools_missing)        printf "Missing tools to build: %s\n" "$arg" ;;
@@ -199,6 +207,7 @@ msg() {
       method_deb)           echo ".deb paketi (sistem kurulumu)" ;;
       method_rpm)           echo ".rpm paketi (sistem kurulumu)" ;;
       method_appimage)      echo "AppImage (tek dosya, sistem kurulumu yok)" ;;
+      method_user)          echo "Kullanıcı klasörü (parola yok, otomatik güncellemeler)" ;;
       method_source)        echo "Kaynak kodu (yerel derleme)" ;;
       choice_prompt)        printf "Seçiminiz [%s] : " "$arg" ;;
       bad_choice)           echo "Geçersiz seçim, varsayılan kullanıldı." ;;
@@ -220,6 +229,8 @@ msg() {
       bad_method)           echo "Bilinmeyen yöntem ya da bu dağıtımda kullanılamaz: $arg" ;;
       cancelled)            echo "Kurulum iptal edildi." ;;
       need_root)            echo "Bu paketi kurmak için yönetici hakları (root veya sudo) gerekir." ;;
+      user_root)            echo "sudo kullanmayın: bu kurulum kendi ana klasörünüze yapılır." ;;
+      user_dir_busy)        echo "Bu klasörde başka dosyalar var. Başka bir klasör seçin." ;;
       pkg_installing)       echo "Sistem paketi kuruluyor..." ;;
       pkg_done)             echo "Paket kuruldu. Kaldırmak için paket yöneticinizi kullanın (paket turquoisemind)." ;;
       tools_missing)        printf "Derleme için eksik araçlar: %s\n" "$arg" ;;
@@ -246,6 +257,7 @@ msg() {
       method_deb)           echo "Paquete .deb (instalación del sistema)" ;;
       method_rpm)           echo "Paquete .rpm (instalación del sistema)" ;;
       method_appimage)      echo "AppImage (archivo único, sin instalación)" ;;
+      method_user)          echo "Carpeta de usuario (sin contraseña, actualizaciones automáticas)" ;;
       method_source)        echo "Código fuente (compilación local)" ;;
       choice_prompt)        printf "Su elección [%s] : " "$arg" ;;
       bad_choice)           echo "Elección no válida, se usa el valor por defecto." ;;
@@ -267,6 +279,8 @@ msg() {
       bad_method)           echo "Método desconocido o no disponible en esta distribución: $arg" ;;
       cancelled)            echo "Instalación cancelada." ;;
       need_root)            echo "Se necesitan permisos de administrador (root o sudo) para instalar este paquete." ;;
+      user_root)            echo "No use sudo: esta instalación va en su carpeta personal." ;;
+      user_dir_busy)        echo "Esta carpeta ya contiene otros archivos. Elija otra carpeta." ;;
       pkg_installing)       echo "Instalando el paquete del sistema..." ;;
       pkg_done)             echo "Paquete instalado. Para desinstalarlo, use su gestor de paquetes (paquete turquoisemind)." ;;
       tools_missing)        printf "Faltan herramientas para compilar: %s\n" "$arg" ;;
@@ -293,6 +307,7 @@ msg() {
       method_deb)           echo "Pacote .deb (instalação no sistema)" ;;
       method_rpm)           echo "Pacote .rpm (instalação no sistema)" ;;
       method_appimage)      echo "AppImage (arquivo único, sem instalação)" ;;
+      method_user)          echo "Pasta do utilizador (sem palavra-passe, atualizações automáticas)" ;;
       method_source)        echo "Código-fonte (compilação local)" ;;
       choice_prompt)        printf "Sua escolha [%s] : " "$arg" ;;
       bad_choice)           echo "Escolha inválida, valor padrão usado." ;;
@@ -314,6 +329,8 @@ msg() {
       bad_method)           echo "Método desconhecido ou indisponível nesta distribuição: $arg" ;;
       cancelled)            echo "Instalação cancelada." ;;
       need_root)            echo "São necessários privilégios de administrador (root ou sudo) para instalar este pacote." ;;
+      user_root)            echo "Não use sudo: esta instalação vai para a sua pasta pessoal." ;;
+      user_dir_busy)        echo "Esta pasta já contém outros ficheiros. Escolha outra pasta." ;;
       pkg_installing)       echo "Instalando o pacote do sistema..." ;;
       pkg_done)             echo "Pacote instalado. Para removê-lo, use seu gerenciador de pacotes (pacote turquoisemind)." ;;
       tools_missing)        printf "Ferramentas ausentes para compilar: %s\n" "$arg" ;;
@@ -340,6 +357,7 @@ msg() {
       method_deb)           echo "Pacchetto .deb (installazione di sistema)" ;;
       method_rpm)           echo "Pacchetto .rpm (installazione di sistema)" ;;
       method_appimage)      echo "AppImage (file unico, senza installazione)" ;;
+      method_user)          echo "Cartella utente (senza password, aggiornamenti automatici)" ;;
       method_source)        echo "Codice sorgente (compilazione locale)" ;;
       choice_prompt)        printf "La tua scelta [%s] : " "$arg" ;;
       bad_choice)           echo "Scelta non valida, usato il valore predefinito." ;;
@@ -361,6 +379,8 @@ msg() {
       bad_method)           echo "Metodo sconosciuto o non disponibile su questa distribuzione: $arg" ;;
       cancelled)            echo "Installazione annullata." ;;
       need_root)            echo "Servono diritti di amministratore (root o sudo) per installare questo pacchetto." ;;
+      user_root)            echo "Non usare sudo: questa installazione va nella tua cartella personale." ;;
+      user_dir_busy)        echo "Questa cartella contiene già altri file. Scegli un'altra cartella." ;;
       pkg_installing)       echo "Installazione del pacchetto di sistema..." ;;
       pkg_done)             echo "Pacchetto installato. Per rimuoverlo usa il tuo gestore di pacchetti (pacchetto turquoisemind)." ;;
       tools_missing)        printf "Strumenti mancanti per compilare: %s\n" "$arg" ;;
@@ -387,6 +407,7 @@ msg() {
       method_deb)           echo "حزمة .deb (تثبيت في النظام)" ;;
       method_rpm)           echo "حزمة .rpm (تثبيت في النظام)" ;;
       method_appimage)      echo "AppImage (ملف واحد، بدون تثبيت في النظام)" ;;
+      method_user)          echo "مجلد المستخدم (بدون كلمة مرور، تحديثات تلقائية)" ;;
       method_source)        echo "الشيفرة المصدرية (بناء محلي)" ;;
       choice_prompt)        printf "اختيارك [%s] : " "$arg" ;;
       bad_choice)           echo "اختيار غير صالح، تم استخدام القيمة الافتراضية." ;;
@@ -408,6 +429,8 @@ msg() {
       bad_method)           echo "طريقة غير معروفة أو غير متاحة على هذه التوزيعة: $arg" ;;
       cancelled)            echo "تم إلغاء التثبيت." ;;
       need_root)            echo "صلاحيات المسؤول (root أو sudo) مطلوبة لتثبيت هذه الحزمة." ;;
+      user_root)            echo "لا تستخدم sudo: هذا التثبيت يتم في مجلدك الشخصي." ;;
+      user_dir_busy)        echo "هذا المجلد يحتوي بالفعل على ملفات أخرى. اختر مجلدًا آخر." ;;
       pkg_installing)       echo "جارٍ تثبيت حزمة النظام..." ;;
       pkg_done)             echo "تم تثبيت الحزمة. لإزالتها استخدم مدير الحزم (الحزمة turquoisemind)." ;;
       tools_missing)        printf "أدوات ناقصة للبناء: %s\n" "$arg" ;;
@@ -498,6 +521,7 @@ else
 fi
 
 STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/turquoisemind"
+DEFAULT_USER_APP_DIR="$HOME/.local/share/turquoisemind/app"
 STATE_FILE="$STATE_DIR/install.env"
 CACHE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/turquoisemind"
 FLUTTER_CACHE="$CACHE_ROOT/flutter"
@@ -634,6 +658,7 @@ BASE_NAME="$APP_NAME-$VERSION-linux-$ARCH"
 DEB_FILE="$BASE_NAME.deb"
 RPM_FILE="$BASE_NAME.rpm"
 APPIMAGE_FILE="$BASE_NAME.AppImage"
+PORTABLE_FILE="$BASE_NAME-portable.tar.gz"
 SOURCE_FILE="$APP_NAME-$VERSION-source.tar.gz"
 
 # Vrai si la bibliothèque partagée (soname) est présente sur le système.
@@ -749,7 +774,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
         $SUDO rpm -e "$PKG_NAME"
       fi
       ;;
-    appimage|source)
+    user|appimage|source)
       rm -f "${STATE_BIN_DIR:-$DEFAULT_BIN_DIR}/$DESKTOP_ID"
       rm -f "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}/$DESKTOP_ID.desktop"
       rm -f "${STATE_ICON_DIR:-$DEFAULT_ICON_DIR}/$DESKTOP_ID.png"
@@ -802,6 +827,7 @@ case "$FAMILY" in
   debian) [ -f "$WORK/$ARCH/$DEB_FILE" ] && OPTIONS+=("deb") ;;
   rpm)    [ -f "$WORK/$ARCH/$RPM_FILE" ] && OPTIONS+=("rpm") ;;
 esac
+[ -f "$WORK/$ARCH/$PORTABLE_FILE" ] && OPTIONS+=("user")
 [ -f "$WORK/$ARCH/$APPIMAGE_FILE" ] && OPTIONS+=("appimage")
 [ -f "$WORK/source/$SOURCE_FILE" ] && OPTIONS+=("source")
 
@@ -887,6 +913,58 @@ case "$METHOD" in
     echo
     msg done
     msg pkg_done
+    ;;
+
+  user)
+    # Installation dans le dossier personnel : pas de droits administrateur
+    # et le jeu peut se mettre à jour tout seul (remplacement du dossier à la
+    # fermeture). Refusée si le script a été lancé avec sudo/root.
+    if [ "$IS_ROOT" -eq 1 ]; then
+      msg user_root >&2
+      exit 1
+    fi
+    DEST_DIR="$DEFAULT_USER_APP_DIR"
+    if [ -n "$INSTALL_DIR" ]; then
+      DEST_DIR="$INSTALL_DIR"
+    elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+      printf '%s' "$(msg dir_prompt "$DEFAULT_USER_APP_DIR")"
+      read -r answer || true
+      [ -n "${answer:-}" ] && DEST_DIR="$answer"
+    fi
+    case "$DEST_DIR" in
+      /*) ;;
+      *) echo "Le dossier doit être un chemin absolu : $DEST_DIR" >&2; exit 2 ;;
+    esac
+    # Un dossier existant n'est remplacé que s'il contient déjà TurquoiseMind.
+    if [ -d "$DEST_DIR" ] && [ -n "$(ls -A "$DEST_DIR" 2>/dev/null)" ] \
+       && [ ! -x "$DEST_DIR/$BIN_NAME" ]; then
+      msg user_dir_busy >&2
+      exit 1
+    fi
+    ask_desktop_shortcut
+    msg installing
+    USER_EXTRACT="$WORK/user-app"
+    rm -rf "$USER_EXTRACT"
+    mkdir -p "$USER_EXTRACT"
+    tar -xzf "$WORK/$ARCH/$PORTABLE_FILE" -C "$USER_EXTRACT"
+    USER_BUNDLE="$USER_EXTRACT/$BASE_NAME"
+    if [ ! -x "$USER_BUNDLE/$BIN_NAME" ]; then
+      echo "Archive utilisateur invalide : $PORTABLE_FILE" >&2
+      exit 1
+    fi
+    if [ -d "$DEST_DIR" ]; then
+      rm -rf "$DEST_DIR"
+    fi
+    mkdir -p "$(dirname "$DEST_DIR")"
+    cp -a "$USER_BUNDLE" "$DEST_DIR"
+    chmod 755 "$DEST_DIR/$BIN_NAME"
+    mkdir -p "$DEFAULT_BIN_DIR"
+    ln -sf "$DEST_DIR/$BIN_NAME" "$DEFAULT_BIN_DIR/$DESKTOP_ID"
+    if [ "$CREATE_DESKTOP" -eq 1 ]; then
+      write_desktop_shortcut "$DEST_DIR/$BIN_NAME"
+    fi
+    save_state "user" "$DEST_DIR"
+    print_summary "$DEST_DIR"
     ;;
 
   appimage)

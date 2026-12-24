@@ -244,5 +244,22 @@
   "win_title": "Kelime bulundu!",
   "lose_title": "Kaybettiniz!",
   "word_was": "Kelime şuydu: {word}"
+ },
+ "updates": {
+  "title": "Güncellemeler",
+  "auto_enabled": "Otomatik güncellemeler açık.",
+  "checking": "Yeni sürüm aranıyor...",
+  "downloading": "{version} sürümü indiriliyor...",
+  "installing": "{version} sürümü yükleniyor...",
+  "ready_on_quit": "{version} sürümü hazır. Oyun kapanınca yüklenecek.",
+  "permission_needed": "Bu oyun için güncelleme yüklemeye izin verin, sonra oyuna dönün.",
+  "error": "Denetim başarısız oldu. Oyun daha sonra yeniden deneyecek.",
+  "allow": "Güncellemelere izin ver",
+  "check_now": "Şimdi denetle",
+  "notification_channel": "Güncellemeler",
+  "notification_ready_title": "Güncelleme hazır",
+  "notification_ready_text": "Yüklemeyi tamamlamak için dokunun.",
+  "notification_ready_open": "TurquoiseMind'ı açmak için dokunun.",
+  "notification_updated_title": "TurquoiseMind güncel"
  }
 }

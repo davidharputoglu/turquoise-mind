@@ -244,5 +244,22 @@
   "win_title": "تم إيجاد الكلمة!",
   "lose_title": "لقد خسرت!",
   "word_was": "الكلمة كانت: {word}"
+ },
+ "updates": {
+  "title": "التحديثات",
+  "auto_enabled": "التحديثات التلقائية مفعّلة.",
+  "checking": "جارٍ البحث عن إصدار جديد...",
+  "downloading": "جارٍ تنزيل الإصدار {version}...",
+  "installing": "جارٍ تثبيت الإصدار {version}...",
+  "ready_on_quit": "الإصدار {version} جاهز. سيُثبّت عند إغلاق اللعبة.",
+  "permission_needed": "اسمح بتثبيت التحديثات لهذه اللعبة، ثم عُد إلى اللعبة.",
+  "error": "فشل التحقق. ستُعيد اللعبة المحاولة لاحقًا.",
+  "allow": "السماح بالتحديثات",
+  "check_now": "التحقق الآن",
+  "notification_channel": "التحديثات",
+  "notification_ready_title": "التحديث جاهز",
+  "notification_ready_text": "المس لإكمال التثبيت.",
+  "notification_ready_open": "المس لفتح TurquoiseMind.",
+  "notification_updated_title": "TurquoiseMind محدّث"
  }
 }

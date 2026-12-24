@@ -12,6 +12,7 @@ import '../../models/built_in_translation_provider.dart';
 import '../../models/color_palette.dart';
 import '../../models/custom_translation_provider.dart';
 import '../../models/rune_theme.dart';
+import '../../services/app_update_service.dart';
 import '../../superwall_setup.dart';
 import '../legal/legal_screen.dart';
 import '../../widgets/empire_emblem_banner.dart';
@@ -117,6 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final watermarkManager = context.watch<WatermarkManager>();
     final translationManager = context.watch<TranslationManager>();
     final runeThemeManager = context.watch<RuneThemeManager>();
+    final updateService = context.watch<AppUpdateService>();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -439,6 +441,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // ============================ Upgrade ============================
           const SuperwallUpgradeButton(),
 
+          // ======================== Mises à jour ========================
+          if (updateService.enabled) _UpdateCard(service: updateService),
+
           // ========================== Légal / À propos ==========================
           _SectionCard(
             title: t('settings.legal'),
@@ -453,6 +458,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(t('settings.legal_button')),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Carte « Mises à jour » : état de la mise à jour automatique et bouton
+/// pour vérifier maintenant (ou autoriser l'installation sur Android).
+class _UpdateCard extends StatelessWidget {
+  final AppUpdateService service;
+
+  const _UpdateCard({required this.service});
+
+  String _statusText(LocalizationManager l10n) {
+    final t = l10n.t;
+    final version = service.availableVersion ?? '';
+    switch (service.state) {
+      case UpdateState.disabled:
+        return t('updates.auto_enabled');
+      case UpdateState.idle:
+        return t('updates.auto_enabled');
+      case UpdateState.checking:
+        return t('updates.checking');
+      case UpdateState.downloading:
+        return t('updates.downloading', args: {'version': version});
+      case UpdateState.installing:
+        return t('updates.installing', args: {'version': version});
+      case UpdateState.readyToInstall:
+        return t('updates.ready_on_quit', args: {'version': version});
+      case UpdateState.needsPermission:
+        return t('updates.permission_needed');
+      case UpdateState.error:
+        return t('updates.error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.watch<LocalizationManager>();
+    final t = l10n.t;
+    final busy = service.state == UpdateState.checking ||
+        service.state == UpdateState.downloading ||
+        service.state == UpdateState.installing ||
+        service.state == UpdateState.readyToInstall;
+
+    return _SectionCard(
+      title: t('updates.title'),
+      icon: Icons.system_update,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _statusText(l10n),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          if (service.needsPermission)
+            FilledButton.icon(
+              onPressed: service.openInstallPermission,
+              icon: const Icon(Icons.download_for_offline_outlined),
+              label: Text(t('updates.allow')),
+            )
+          else
+            OutlinedButton.icon(
+              onPressed: busy ? null : service.checkNow,
+              icon: const Icon(Icons.refresh),
+              label: Text(t('updates.check_now')),
+            ),
         ],
       ),
     );

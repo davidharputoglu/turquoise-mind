@@ -244,5 +244,22 @@
   "win_title": "Palavra encontrada!",
   "lose_title": "Perdeu!",
   "word_was": "A palavra era: {word}"
+ },
+ "updates": {
+  "title": "Atualizações",
+  "auto_enabled": "As atualizações automáticas estão ativadas.",
+  "checking": "A procurar uma nova versão...",
+  "downloading": "A transferir a versão {version}...",
+  "installing": "A instalar a versão {version}...",
+  "ready_on_quit": "A versão {version} está pronta. Será instalada ao fechar o jogo.",
+  "permission_needed": "Permita a instalação de atualizações para este jogo e volte ao jogo.",
+  "error": "A verificação falhou. O jogo tentará novamente mais tarde.",
+  "allow": "Permitir atualizações",
+  "check_now": "Verificar agora",
+  "notification_channel": "Atualizações",
+  "notification_ready_title": "Atualização pronta",
+  "notification_ready_text": "Toque para concluir a instalação.",
+  "notification_ready_open": "Toque para abrir o TurquoiseMind.",
+  "notification_updated_title": "O TurquoiseMind está atualizado"
  }
 }
