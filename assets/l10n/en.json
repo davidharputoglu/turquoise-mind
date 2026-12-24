@@ -244,5 +244,22 @@
   "win_title": "Word found!",
   "lose_title": "Game over!",
   "word_was": "The word was: {word}"
+ },
+ "updates": {
+  "title": "Updates",
+  "auto_enabled": "Automatic updates are enabled.",
+  "checking": "Checking for a new version...",
+  "downloading": "Downloading version {version}...",
+  "installing": "Installing version {version}...",
+  "ready_on_quit": "Version {version} is ready. It will install when the game closes.",
+  "permission_needed": "Allow update installation for this game, then come back to the game.",
+  "error": "The check failed. The game will try again later.",
+  "allow": "Allow updates",
+  "check_now": "Check now",
+  "notification_channel": "Updates",
+  "notification_ready_title": "Update ready",
+  "notification_ready_text": "Tap to finish the installation.",
+  "notification_ready_open": "Tap to open TurquoiseMind.",
+  "notification_updated_title": "TurquoiseMind is up to date"
  }
 }

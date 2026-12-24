@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "lib/main.dart", "source_sha": "0b318614cfe29317866b15a58d462efe1c52849f", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T11:57:35Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "lib/main.dart", "source_sha": "9c20d70425415bb37e49c2c907ae04d3a0b65bea", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T17:22:44Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,10 +6,10 @@
 {
   "doc_type": "file_overview",
   "file_path": "lib/main.dart",
-  "source_hash": "34904513e609bf60c6845e154b21f528bfeee9549799aa931505fca18b99fc42",
-  "last_updated": "2026-12-24T11:57:31.136867+00:00",
-  "git_sha": "0b318614cfe29317866b15a58d462efe1c52849f",
-  "tokens_used": 1290,
+  "source_hash": "dbe6ce54f7735b2f9523b0970cd20d4e213d99791580d5cd67504fc46ce42e33",
+  "last_updated": "2026-12-24T17:22:43.142468+00:00",
+  "git_sha": "9c20d70425415bb37e49c2c907ae04d3a0b65bea",
+  "tokens_used": 1306,
   "complexity_score": 1,
   "estimated_review_time_minutes": 5,
   "external_dependencies": []
@@ -40,9 +40,7 @@
 
 ## Overview
 
-This file defines the application entry point for a Flutter app and the root widget that composes the app's global state and UI shell. The main function initializes several manager objects (theme, watermark, translation, localization, and rune theme), each of which is asynchronously initialized before the app runs. After performing a Superwall configuration step, the code registers those managers with a MultiProvider and starts the Flutter app by instantiating TurquoiseMindApp.
-
-TurquoiseMindApp is a StatelessWidget that reads the ThemeManager and LocalizationManager from the provider context to configure a MaterialApp. The MaterialApp is configured with a title, theme data from ThemeManager, locale and supported locales from LocalizationManager and AppLocale, standard Flutter localization delegates, and MainMenuScreen as the home screen.
+This file contains the application's entry point and the root Flutter widget. The main function performs asynchronous initialization of multiple configuration and state managers (theme, watermark, translation, localization, rune themes) and an app update service, registers them with Provider via a MultiProvider, configures a third-party feature with configureSuperwall(), and starts the Flutter application. The TurquoiseMindApp widget builds a MaterialApp configured with the current theme and locale taken from the respective managers, exposes supported locales, localization delegates, and sets MainMenuScreen as the home screen.
 
 ## Dependencies
 
@@ -54,18 +52,18 @@ This file is part of the **lib** directory. View the [directory index](./README.
 
 ## Architecture Notes
 
-- Asynchronous initialization: multiple manager objects are awaited during app startup.
-- Dependency injection via Provider: ChangeNotifierProvider.value is used to expose managers to the widget tree.
-- Separation of concerns: managers for theme, translation, localization, watermark, and rune themes are initialized independently.
-- MaterialApp configuration uses providers to obtain theme and locale at build time and supplies standard Flutter localization delegates.
+- Asynchronous initialization of multiple managers before runApp is called.
+- Dependency injection into the widget tree using Provider (MultiProvider and ChangeNotifierProvider.value).
+- Separation of initialization logic in main and UI composition in a StatelessWidget (TurquoiseMindApp).
+- Use of localization delegates and mapping of AppLocale enum values to supported locales.
 - Documentation generated from raw source — no structural extractor was available for this language; descriptions may be less reliable.
 
 ## Maintenance Notes
 
-- Ensure application-wide managers (ThemeManager, WatermarkManager, TranslationManager, LocalizationManager, RuneThemeManager) are created and asynchronously initialized before the UI is started.
-- Perform superwall configuration by calling configureSuperwall prior to launching the app.
-- Provide initialized manager instances to the widget tree via MultiProvider so they are available through Provider context.
-- Construct the root MaterialApp (TurquoiseMindApp) that applies theme and localization settings and sets MainMenuScreen as the home screen.
+- Initialize application-wide managers (ThemeManager, WatermarkManager, TranslationManager, LocalizationManager, RuneThemeManager) before the app runs.
+- Instantiate and provide an AppUpdateService to the widget tree and start its background update process without blocking the UI.
+- Register the initialized managers and services with Provider using MultiProvider so they are available via context throughout the app.
+- Configure the root MaterialApp (TurquoiseMindApp) with theme, locale, supported locales, localization delegates, and the main menu screen as home.
 
 ---
 

@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "android/app/build.gradle.kts", "source_sha": "d1eea9cde04b2ffc66b53c68998a399a41581a4e", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T11:57:35Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "android/app/build.gradle.kts", "source_sha": "f9e56e6e9ea4106c05b2214701aaa1bafed94530", "extraction_quality": "regex_fallback", "model": "gpt-5-mini", "generated_at": "2026-12-24T17:22:44Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,10 +6,10 @@
 {
   "doc_type": "file_overview",
   "file_path": "android/app/build.gradle.kts",
-  "source_hash": "320e5731979a756ea9973a9d3a55f29cf2ac3222f78f2bd0697055f8d79d884d",
-  "last_updated": "2026-12-24T11:57:32.265142+00:00",
-  "git_sha": "d1eea9cde04b2ffc66b53c68998a399a41581a4e",
-  "tokens_used": 1182,
+  "source_hash": "087051634ed3dc2ab61953c3e3622e8802f2b7ab36bf7e9c6058d5bdb1703165",
+  "last_updated": "2026-12-24T17:22:43.114383+00:00",
+  "git_sha": "f9e56e6e9ea4106c05b2214701aaa1bafed94530",
+  "tokens_used": 749,
   "complexity_score": 1,
   "estimated_review_time_minutes": 5,
   "external_dependencies": []
@@ -40,7 +40,9 @@
 
 ## Overview
 
-This file is the Gradle Kotlin DSL build script for the Android application module of a Flutter project. It applies the Android application plugin and the Flutter Gradle plugin, configures the Android build namespace and SDK/NDK versions (including a compileSdk computed as the maximum of the Flutter-provided compileSdkVersion and 35), sets Java source and target compatibility to Java 17, and establishes defaultConfig values such as applicationId, minSdk, targetSdk, versionCode, and versionName using values surfaced from the Flutter configuration. The script also defines a release buildType that uses the debug signing configuration and configures Kotlin compiler options to target JVM 17. Finally, it declares the Flutter module source location relative to the project.
+This Kotlin Gradle build script file declares module-level artifacts used for handling keystore configuration for the Android project. It creates a Properties instance intended to hold keystore-related key/value pairs and defines a File reference that points to a key.properties file located at the root of the Gradle project. These constants are positioned for use elsewhere in the build script or the build logic to read, load, or reference signing credentials and related configuration stored outside of source code.
+
+The file does not declare classes, functions, or methods; instead it exposes two top-level constants that provide a ready Properties container and a standardized location for the keystore properties file so other parts of the build can access and populate signing configuration consistently.
 
 ## Dependencies
 
@@ -52,19 +54,27 @@ This file is part of the **app** directory. View the [directory index](./README.
 
 ## Architecture Notes
 
-- Kotlin DSL (build.gradle.kts) is used instead of Groovy for Gradle configuration
-- Build settings are bridged with Flutter-provided configuration values (flutter.compileSdkVersion, flutter.targetSdkVersion, flutter.versionCode, flutter.versionName, flutter.ndkVersion)
-- Explicit Java and Kotlin language/target compatibility set to version 17
-- Use of maxOf(...) to compute compileSdk dynamically
-- Documentation generated from raw source — no structural extractor was available for this language; descriptions may be less reliable.
+- Defines module-level constants for build configuration
+- Uses java.util.Properties as a container for externalized configuration
+- References the rootProject file system to locate a key.properties file
+- Documentation generated from regex-based extraction for Kotlin; class/function detection is best-effort.
 
 ## Maintenance Notes
 
-- Apply and wire together the Android application Gradle plugin and the Flutter Gradle plugin for the app module.
-- Set Android module identifiers and SDK/NDK versions, including a compileSdk value computed from Flutter-provided configuration.
-- Configure Java and Kotlin compilation targets to JVM/Java 17 compatibility.
-- Provide default application settings (applicationId, minSdk, targetSdk, versionCode, versionName) by delegating to Flutter-supplied values.
-- Define the release build type and associate a signing configuration, and point the Gradle Flutter block to the project’s Flutter source directory.
+- Provide a Properties instance (keystoreProperties) to hold keystore-related key/value pairs for the build.
+- Provide a file reference (keystorePropertiesFile) that resolves to the root project's key.properties file.
+- Expose a consistent location and container for keystore configuration so build logic can read signing credentials.
+
+
+---
+
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `keystoreProperties` | — | `Properties()` |
+| `keystorePropertiesFile` | — | `rootProject.file("key.properties")` |
+
 
 ---
 

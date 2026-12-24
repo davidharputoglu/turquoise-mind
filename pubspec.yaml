@@ -16,6 +16,8 @@ dependencies:
   path_provider: ^2.1.4
   http: ^1.2.2
   superwallkit_flutter: 2.10.0
+  app_self_update: ^0.2.1
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

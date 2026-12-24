@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "lib/screens/settings/settings_screen.dart", "source_sha": "3e7cac96314f1bfd488a6ddba03830012c14a09e", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T11:57:35Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "lib/screens/settings/settings_screen.dart", "source_sha": "5fbe507048b0ba5d4e2944d6874f4855fd771dbc", "extraction_quality": "raw_source", "model": "gpt-5-mini", "generated_at": "2026-12-24T17:22:44Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,12 +6,12 @@
 {
   "doc_type": "file_overview",
   "file_path": "lib/screens/settings/settings_screen.dart",
-  "source_hash": "026f244a9fa9ce9c8ee728b2d4d18df33597f03a570e5b0db06314937d6ed5e8",
-  "last_updated": "2026-12-24T11:57:34.857548+00:00",
-  "git_sha": "3e7cac96314f1bfd488a6ddba03830012c14a09e",
-  "tokens_used": 2335,
+  "source_hash": "b0d191965d315c01ecc523402ad95e71706eb228d40c356d511c020c935fc715",
+  "last_updated": "2026-12-24T17:22:43.970105+00:00",
+  "git_sha": "5fbe507048b0ba5d4e2944d6874f4855fd771dbc",
+  "tokens_used": 2411,
   "complexity_score": 6,
-  "estimated_review_time_minutes": 37,
+  "estimated_review_time_minutes": 40,
   "external_dependencies": []
 }
 ```
@@ -26,7 +26,7 @@
 
 > **File:** `lib/screens/settings/settings_screen.dart`
 
-![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 37min](https://img.shields.io/badge/Review_Time-37min-blue)
+![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 40min](https://img.shields.io/badge/Review_Time-40min-blue)
 
 ## 📑 Table of Contents
 
@@ -40,7 +40,7 @@
 
 ## Overview
 
-This file defines a SettingsScreen StatefulWidget used to present and manage the application's user-configurable settings. The screen composes UI sections for language selection, theme/appearance selection (including a custom palette picker), watermark management (including adding translated phrases), and rune-theme related features. The state object holds a TextEditingController for entering watermark phrases and an _isTranslating flag to reflect ongoing asynchronous translation work. The screen interacts with multiple manager objects exposed via Provider (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, etc.) to read and update application-wide configuration and to perform translations and theme updates.
+This file defines a SettingsScreen StatefulWidget that presents a comprehensive settings UI for the app. The screen reads and writes application state through multiple manager classes obtained from Provider (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, AppUpdateService) and exposes controls for language selection, visual theme selection (including a custom color-palette picker), watermark management (enable/disable and add phrases), and other appearance-related options. The stateful implementation maintains a TextEditingController for user input of custom watermark phrases and performs asynchronous operations such as translating a phrase to Turkish before adding it to the watermark manager.
 
 ## Dependencies
 
@@ -52,19 +52,19 @@ This file is part of the **settings** directory. View the [directory index](./RE
 
 ## Architecture Notes
 
-- Uses Provider (context.watch / context.read) to obtain and interact with application manager objects.
-- Implements asynchronous operations (await) for translation and manager updates with UI state toggles (_isTranslating).
-- Uses a TextEditingController for text input management and disposes it in dispose().
-- Presents configuration choices using ChoiceChip and SwitchListTile widgets, and shows modal dialogs for selection of presets.
+- Uses the Provider package for dependency injection and state access (context.watch/context.read).
+- Performs asynchronous operations in the UI flow (await translation and manager updates).
+- Manages a TextEditingController lifecycle by creating it in state and disposing it in dispose().
+- Uses material widgets like ChoiceChip, SwitchListTile, AlertDialog, and showDialog for interactive selections.
 - Documentation generated from raw source — no structural extractor was available for this language; descriptions may be less reliable.
 
 ## Maintenance Notes
 
-- Render a settings UI that exposes language, appearance, watermark, and rune-theme related controls.
-- Allow the user to switch the app locale via ChoiceChips and update the LocalizationManager.
-- Allow the user to change the app theme type (including triggering a custom color seed picker) via ThemeManager.
-- Manage watermark phrases: accept user input, perform asynchronous translation via TranslationManager, and add phrases to WatermarkManager.
-- Open dialogs (such as a color-preset dialog) and control their lifecycle, applying selections through the relevant managers.
+- Render a settings ListView with sections for language, appearance, watermark and related configuration.
+- Allow the user to change the application locale by interacting with LocalizationManager via ChoiceChips.
+- Allow the user to change the app theme type or choose a custom seed palette via ThemeManager and a color-preset dialog.
+- Manage watermark behavior including toggling enable/disable and adding new phrases, translating input text using TranslationManager before adding to WatermarkManager.
+- Obtain and react to state from multiple providers (LocalizationManager, ThemeManager, WatermarkManager, TranslationManager, RuneThemeManager, AppUpdateService) and update UI accordingly.
 
 ---
 

@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
       publish: ${{ steps.version.outputs.publish }}
     steps:
       - name: Calculer la version et la publication
@@ -57,9 +58,41 @@ jobs:
             echo "Version invalide : '$VERSION' (attendu : x.y.z)" >&2
             exit 1
           fi
+          BASE_VERSION="${VERSION%%[+-]*}"
+          IFS=. read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+          BUILD="$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-          echo "Version : $VERSION — publication de la release : $PUBLISH"
+          echo "Version : $VERSION (build $BUILD) — publication de la release : $PUBLISH"
+
+      - name: Vérifier les clés de signature
+        shell: bash
+        env:
+          UPDATE_PUBLIC_KEY_MAIN: ${{ vars.UPDATE_PUBLIC_KEY_MAIN }}
+          APP_SELF_UPDATE_KEY: ${{ secrets.APP_SELF_UPDATE_KEY }}
+          APP_SELF_UPDATE_KEY_PASSPHRASE: ${{ secrets.APP_SELF_UPDATE_KEY_PASSPHRASE }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          MISSING=()
+          [ -n "$UPDATE_PUBLIC_KEY_MAIN" ] || MISSING+=("variable UPDATE_PUBLIC_KEY_MAIN")
+          [ -n "$APP_SELF_UPDATE_KEY" ] || MISSING+=("secret APP_SELF_UPDATE_KEY")
+          [ -n "$APP_SELF_UPDATE_KEY_PASSPHRASE" ] || MISSING+=("secret APP_SELF_UPDATE_KEY_PASSPHRASE")
+          [ -n "$ANDROID_KEYSTORE_BASE64" ] || MISSING+=("secret ANDROID_KEYSTORE_BASE64")
+          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || MISSING+=("secret ANDROID_KEYSTORE_PASSWORD")
+          [ -n "$ANDROID_KEY_PASSWORD" ] || MISSING+=("secret ANDROID_KEY_PASSWORD")
+          [ -n "$ANDROID_KEY_ALIAS" ] || MISSING+=("secret ANDROID_KEY_ALIAS")
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "Configuration de signature manquante :" >&2
+            printf ' - %s\n' "${MISSING[@]}" >&2
+            echo "Voir docs/UPDATE_AUTO.md." >&2
+            exit 1
+          fi
+          echo "Clés de signature présentes."
 
   windows:
     name: Windows (.exe installateur + portable)
@@ -74,11 +107,17 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      - name: Définir la version
+        shell: pwsh
+        run: |
+          $v = "${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}"
+          (Get-Content pubspec.yaml -Raw) -replace '(?m)^version:.*$', "version: $v" | Set-Content pubspec.yaml -NoNewline
+
       - name: Dépendances Flutter
         run: flutter pub get
 
       - name: Compiler l'application Windows
-        run: flutter build windows --release
+        run: flutter build windows --release "--dart-define=UPDATE_PUBLIC_KEY_MAIN=${{ vars.UPDATE_PUBLIC_KEY_MAIN }}" "--dart-define=UPDATE_PUBLIC_KEY_BACKUP=${{ vars.UPDATE_PUBLIC_KEY_BACKUP }}"
 
       - name: Installer Inno Setup
         run: choco install innosetup --no-progress -y
@@ -117,6 +156,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Définir la version
+        run: |
+          sed -i -E 's/^version:.*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
+
       - name: Outils de compilation Linux
         run: |
           sudo apt-get update
@@ -133,7 +176,10 @@ jobs:
         run: flutter pub get
 
       - name: Compiler l'application Linux
-        run: flutter build linux --release
+        run: |
+          flutter build linux --release \
+            --dart-define=UPDATE_PUBLIC_KEY_MAIN="${{ vars.UPDATE_PUBLIC_KEY_MAIN }}" \
+            --dart-define=UPDATE_PUBLIC_KEY_BACKUP="${{ vars.UPDATE_PUBLIC_KEY_BACKUP }}"
 
       - name: Construire les paquets Linux
         run: |
@@ -166,6 +212,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Définir la version
+        run: |
+          sed -i -E 's/^version:.*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
+
       - name: Outils de compilation Linux
         run: |
           sudo apt-get update
@@ -185,7 +235,10 @@ jobs:
           flutter pub get
 
       - name: Compiler l'application Linux (ARM 64)
-        run: flutter build linux --release
+        run: |
+          flutter build linux --release \
+            --dart-define=UPDATE_PUBLIC_KEY_MAIN="${{ vars.UPDATE_PUBLIC_KEY_MAIN }}" \
+            --dart-define=UPDATE_PUBLIC_KEY_BACKUP="${{ vars.UPDATE_PUBLIC_KEY_BACKUP }}"
 
       - name: Construire les paquets Linux ARM 64
         run: |
@@ -199,6 +252,70 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: linux-arm64
+          path: dist/*
+          if-no-files-found: error
+
+  android:
+    name: Android (APK universel signé)
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Définir la version
+        run: |
+          sed -i -E 's/^version:.*/version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}/' pubspec.yaml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances Flutter
+        run: flutter pub get
+
+      - name: Préparer la signature Android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/turquoisemind-release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=$GITHUB_WORKSPACE/android/app/turquoisemind-release.jks
+          EOF
+          chmod 600 android/key.properties android/app/turquoisemind-release.jks
+
+      - name: Compiler l'APK Android
+        run: |
+          flutter build apk --release \
+            --dart-define=UPDATE_PUBLIC_KEY_MAIN="${{ vars.UPDATE_PUBLIC_KEY_MAIN }}" \
+            --dart-define=UPDATE_PUBLIC_KEY_BACKUP="${{ vars.UPDATE_PUBLIC_KEY_BACKUP }}"
+
+      - name: Copier l'APK
+        run: |
+          set -euo pipefail
+          V="${{ needs.prepare.outputs.version }}"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/TurquoiseMind-$V-android.apk"
+          ls -lh "dist/TurquoiseMind-$V-android.apk"
+
+      - name: Publier l'APK comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
           path: dist/*
           if-no-files-found: error
 
@@ -240,15 +357,52 @@ jobs:
 
   release:
     name: Publier la release GitHub
-    needs: [prepare, windows, linux-x64, linux-arm64, installer]
+    needs: [prepare, windows, linux-x64, linux-arm64, installer, android]
     if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances Flutter (outil de signature)
+        run: flutter pub get
+
       - name: Récupérer tous les fichiers
         uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+
+      - name: Signer les fichiers de mise à jour
+        shell: bash
+        env:
+          APP_SELF_UPDATE_KEY: ${{ secrets.APP_SELF_UPDATE_KEY }}
+          APP_SELF_UPDATE_KEY_PASSPHRASE: ${{ secrets.APP_SELF_UPDATE_KEY_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          V="${{ needs.prepare.outputs.version }}"
+          KEY_DIR="$(mktemp -d)"
+          trap 'rm -rf "$KEY_DIR"' EXIT
+          chmod 700 "$KEY_DIR"
+          printf '%s' "$APP_SELF_UPDATE_KEY" > "$KEY_DIR/main.key"
+          chmod 600 "$KEY_DIR/main.key"
+          dart run app_self_update:sign sign \
+            --key "$KEY_DIR/main.key" \
+            --app "com.davidharputoglu.turquoisemind" \
+            --version "$V" \
+            --manifest "dist/release.json" \
+            --file "windows-x64=dist/TurquoiseMind-$V-windows-x64-setup.exe" \
+            --file "linux-x64-appimage=dist/TurquoiseMind-$V-linux-x64.AppImage" \
+            --file "linux-x64=dist/TurquoiseMind-$V-linux-x64-portable.tar.gz" \
+            --file "linux-arm64-appimage=dist/TurquoiseMind-$V-linux-arm64.AppImage" \
+            --file "linux-arm64=dist/TurquoiseMind-$V-linux-arm64-portable.tar.gz" \
+            --file "android=dist/TurquoiseMind-$V-android.apk"
+          ls -lh dist/release.json
 
       - name: Lister les fichiers de la release
         run: ls -lh dist
@@ -262,12 +416,15 @@ jobs:
           body: |
             ## TurquoiseMind v${{ needs.prepare.outputs.version }}
 
+            ### Android (APK hors Google Play)
+            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-android.apk` — APK universel signé, avec mise à jour automatique (autoriser une fois « Installer des applications inconnues »)
+
             ### Windows (x64)
-            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-setup.exe` — installateur (choix du dossier et de la langue)
-            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-portable.zip` — version portable
+            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-setup.exe` — installateur (choix de la langue, dossier par défaut conseillé), avec mise à jour automatique silencieuse si le dossier par défaut est gardé
+            - `TurquoiseMind-${{ needs.prepare.outputs.version }}-windows-x64-portable.zip` — version portable (sans mise à jour automatique)
 
             ### Linux — installateur universel (x86_64 et ARM 64)
-            - `TurquoiseMind-...-linux-installer.sh` — un seul fichier pour toutes les distributions et les deux architectures. Il contient le `.deb`, le `.rpm`, l'AppImage et le code source. Il détecte la distribution (Debian, Red Hat, autre) et les bibliothèques système (GTK 3, OpenGL/EGL, X11 ou Wayland), puis propose le format, le dossier d'installation et la langue.
+            - `TurquoiseMind-...-linux-installer.sh` — un seul fichier pour toutes les distributions et les deux architectures. Il contient le `.deb`, le `.rpm`, l'AppImage, l'archive pour le dossier utilisateur et le code source. Il détecte la distribution (Debian, Red Hat, autre) et les bibliothèques système (GTK 3, OpenGL/EGL, X11 ou Wayland), puis propose le format, le dossier d'installation et la langue. Choisir « Dossier utilisateur » ou « AppImage » pour recevoir les mises à jour automatiques à la fermeture du jeu.
 
             ### Linux x86_64
             - `.deb`, `.rpm` — paquets système (installation dans `/opt/turquoisemind`, commande `turquoisemind`)
@@ -280,5 +437,5 @@ jobs:
             ### Code source
             - `TurquoiseMind-...-source.tar.gz` et `.zip`
 
-            > Les fichiers ne sont pas signés : Windows peut afficher un avertissement SmartScreen.
+            > Mise à jour automatique : Windows (installateur), Linux (AppImage et dossier utilisateur) et Android (APK). Les fichiers de mise à jour sont signés (`release.json`). Windows peut afficher un avertissement SmartScreen au premier téléchargement.
           files: dist/*

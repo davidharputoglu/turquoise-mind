@@ -1,4 +1,4 @@
-package com.example.turquoise_mind
+package com.davidharputoglu.turquoisemind
 
 import io.flutter.embedding.android.FlutterActivity
 
