@@ -471,6 +471,260 @@
       "generated_at": "2026-12-24T11:57:35Z",
       "model": "gpt-5-mini",
       "source_sha": "3707728399234c3c94ff81b7f9a97495fcefce42"
+    },
+    "lib/services/hangman/hangman_words.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/services/hangman/hangman_words.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Hold language-specific alphabets in a constant map keyed by language code.",
+            "Hold language-specific word lists in a constant map keyed by language code.",
+            "Provide a static method alphabetFor(String languageCode) that returns the alphabet for the requested language or the French alphabet as a fallback.",
+            "Provide a static method randomWord(String languageCode) that returns a randomly selected word from the requested language's list or the French list as a fallback."
+          ],
+          "notable_patterns": [
+            "Language resources (alphabets and word lists) are organized as static constant maps keyed by ISO-like language codes.",
+            "Utility behavior is exposed via static methods on a class with a private constructor (static-only utility class pattern).",
+            "A single shared Random instance is used for random selection."
+          ],
+          "summary": "This file defines a utility container for Hangman game words and alphabets keyed by language code. It exposes a private constructor to prevent instantiation, keeps language-specific alphabets and word lists in constant maps, and provides static helper methods to retrieve the alphabet for a given language and to select a random word from a language's list (falling back to French when the requested language is not present). Alphabets and words are stored as uppercase strings (except where language scripts require otherwise), and the random selection uses a shared Random instance.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1368,
+        "tokens_output": 358
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:00Z",
+      "model": "gpt-5-mini",
+      "source_sha": "8aeba81858f65bb3df092170f2b5003b74ed835e"
+    },
+    "lib/superwall_setup.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/superwall_setup.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Read a platform-specific Superwall public API key from compile-time environment variables.",
+            "Configure the Superwall SDK on mobile platforms (iOS and Android) with optional debug/test behavior and update a ValueNotifier when configuration is complete.",
+            "Expose a ValueNotifier (_superwallReady) that represents whether the Superwall SDK has been successfully configured.",
+            "Provide a SuperwallUpgradeButton widget that listens to the readiness notifier and, when ready, displays an \"Upgrade\" button which opens the Superwall placement named 'campaign_trigger'."
+          ],
+          "notable_patterns": [
+            "Platform-conditional behavior using defaultTargetPlatform and kIsWeb to limit SDK configuration to supported platforms.",
+            "Use of compile-time environment variables (String.fromEnvironment) to supply API keys per platform.",
+            "Asynchronous SDK configuration and placement registration with try/catch to swallow errors.",
+            "State exposure via a ValueNotifier and UI binding through ValueListenableBuilder.",
+            "Conditional test mode activation using kDebugMode to modify SDK options during development."
+          ],
+          "summary": "This file integrates the Superwall paywall SDK into a Flutter application and exposes a simple upgrade button widget that opens a configured Superwall placement. It defines a small initialization flow that reads a platform-specific public API key from compile-time environment variables, configures the Superwall SDK on iOS and Android (skipping web and unsupported platforms), and tracks whether the SDK is ready using a ValueNotifier. The file also provides a StatelessWidget that listens to that readiness notifier and shows an \"Upgrade\" ElevatedButton which triggers the Superwall placement when pressed.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 892,
+        "tokens_output": 410
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:00Z",
+      "model": "gpt-5-mini",
+      "source_sha": "23e867d681f7afd076b3f5f3b675f25e00fc1d3b"
+    },
+    "lib/widgets/game_common.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "lib/widgets/game_common.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Format a game duration (in seconds) into a minutes:seconds string via formatGameDuration.",
+            "Provide a ResumeSavedGameSection stateful widget that displays a resume button (with loading state) and a visual separator indicating the alternative to start a new game.",
+            "Render a GamePausedCard stateless widget that shows pause information and a button to resume the game by calling the controller's togglePause.",
+            "Present a confirmGameAbandon helper that shows a confirmation AlertDialog and returns a boolean indicating whether abandonment was confirmed.",
+            "Show a game completion AlertDialog via showGameCompletedDialog, listing details, displaying the final score, and offering actions to return to the menu or trigger a replay callback."
+          ],
+          "notable_patterns": [
+            "Uses Provider to access LocalizationManager for localized strings in widgets and dialogs.",
+            "Interacts with a TimedGameController for resuming and toggling pause behavior.",
+            "Combines synchronous UI builders with async user interactions (awaiting showDialog results).",
+            "Stateful widget (ResumeSavedGameSection) manages a local loading flag to disable the resume button while resumption is in progress."
+          ],
+          "summary": "This file defines a set of common UI helpers and widgets used by the game's screens. It includes a small utility to format a duration into minutes:seconds, a stateful widget that offers a resume-saved-game button with a separator for the new-game selector, a stateless card shown when the game is paused, and two dialog helpers: one to confirm abandoning a game and another to show the game-completed dialog with details, score and actions to return to menu or play again. The widgets and dialogs use a LocalizationManager (via Provider) to obtain localized strings and interact with a TimedGameController to resume or toggle pause state.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1592,
+        "tokens_output": 454
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "3fa229b159a132856565796f523a7abc9a9c3585"
+    },
+    "linux/runner/my_application.cc": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "linux/runner/my_application.cc",
+        "functions": [],
+        "language": "C++",
+        "overview": {
+          "key_responsibilities": [
+            "Define and register the MyApplication GObject type as a GtkApplication subclass.",
+            "Implement GApplication lifecycle hooks: activate (builds UI and Flutter view), local_command_line (capture Dart entrypoint arguments and activate), startup, and shutdown.",
+            "Create and configure the main GtkWindow including title/header bar selection, default size, and loading the application icon from bundled Flutter assets.",
+            "Instantiate and configure an FlView for Flutter rendering, including background color, plugin registration, and showing the window on the first Flutter frame.",
+            "Manage lifecycle cleanup for the stored dart_entrypoint_arguments in the GObject dispose function."
+          ],
+          "notable_patterns": [
+            "Implements a GApplication/GObject subclass with overrides for activate, local_command_line, startup, shutdown, and dispose.",
+            "Embeds and configures a Flutter FlView inside a GTK window and registers Flutter plugins at runtime.",
+            "Platform-specific behavior with conditional compilation for GDK X11 to adapt window chrome based on window manager.",
+            "Uses GLib/GObject memory helpers (g_autofree, g_autoptr, g_clear_pointer) for resource management."
+          ],
+          "summary": "This source file implements a GTK/GApplication-based entrypoint for a Flutter Linux desktop application named \"TurquoiseMind.\" It defines a GObject type MyApplication (subclassing GtkApplication) and provides implementations for the GApplication lifecycle methods (activate, local_command_line, startup, shutdown) as well as GObject dispose behavior. The activate handler constructs the main application window, chooses an appropriate titlebar style (header bar vs. traditional title bar) conditioned on the windowing system and window manager, configures the window size and icon, creates and configures an FlView for Flutter rendering, and arranges to show the window once the first Flutter frame is produced.\n\nThe file also handles passing command-line arguments to the Dart entrypoint, registers Flutter plugins when the view is ready, and sets up background color and focus behavior for the FlView. It includes platform-specific checks for X11 to determine whether GNOME Shell is the window manager before using a header bar, and it obtains the application icon from the running executable's bundled Flutter assets directory.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 1751,
+        "tokens_output": 536
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "686ebdfde32b2773560d4373f1831bdd327a00bb"
+    },
+    "packaging/linux/installer.sh": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "packaging/linux/installer.sh",
+        "functions": [],
+        "language": "Shell",
+        "overview": {
+          "key_responsibilities": [
+            "Parse command-line options to control installation directory, language, desktop shortcut creation, unattended mode, and uninstallation.",
+            "Detect the user's preferred language from environment variables and validate it against the supported language list.",
+            "Provide localized user-facing messages through an in-script message function covering prompts, status updates, and error text.",
+            "Act as a self-contained installer that expects the packaged application payload to be appended to the script for extraction and deployment."
+          ],
+          "notable_patterns": [
+            "POSIX/Bash script with strict mode enabled (set -euo pipefail)",
+            "Command-line argument parsing using a while loop with case dispatch",
+            "Simple in-script internationalization: msg(key) selects language variants via case statements",
+            "Language detection from LANG/LC_ALL/LC_MESSAGES environment variables",
+            "Installer embeds application payload after a marker in the same file for distribution"
+          ],
+          "summary": "This file is a POSIX-style Bash installer script for the TurquoiseMind application targeting Linux (x86_64 and arm64). It parses command-line options to install or uninstall the application, pick an installation directory, set a language for desktop shortcut text, and optionally suppress desktop shortcut creation. The script is written to run non-interactively when requested (--yes), and it embeds or expects an application payload appended after a marker line for unpacking and installation.\n\nThe script includes language detection and a multi-language message catalog implemented in-shell (French, English, Turkish, Spanish, Portuguese, Italian, Arabic), providing localized prompts and status messages. It enforces safe shell execution (set -euo pipefail) and uses standard shell constructs (while/case) for argument parsing and internal functions to validate language choices and produce localized output during install/uninstall flows.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2569,
+        "tokens_output": 447
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "f5727ed0491d0a694fade0e44e12e92252325308"
+    },
+    "packaging/linux/package.sh": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "packaging/linux/package.sh",
+        "functions": [],
+        "language": "Shell",
+        "overview": {
+          "key_responsibilities": [
+            "Parse and validate command-line arguments for architecture, version, bundle path, and output directory.",
+            "Map logical architecture names (x64, arm64) to distribution-specific architecture identifiers for .deb, .rpm, and AppImage.",
+            "Prepare a staging sysroot that contains the application files, desktop entry, icon, and a /usr/bin symlink to the main binary.",
+            "Create a portable tar.gz archive and build a Debian package with appropriate control metadata and maintainer scripts.",
+            "Optionally build an RPM via rpmbuild (if available) and assemble an AppImage by downloading appimagetool and runtime, setting up an AppDir, and producing the .AppImage artifact."
+          ],
+          "notable_patterns": [
+            "POSIX/Bash scripting idioms: set -euo pipefail, argument parsing via while/case, use of mktemp and trap for cleanup",
+            "Packaging workflow: constructs a sysroot and reuses it to create multiple package formats (.tar.gz, .deb, .rpm, .AppImage)",
+            "Conditional feature paths: checks for tools (rpmbuild) and acts accordingly, issuing warnings when absent",
+            "Inline generation of auxiliary files: writes .desktop, control, postinst/postrm, and RPM spec files via here-documents",
+            "Network fetch of external tooling: downloads appimagetool and runtime from GitHub when building AppImage"
+          ],
+          "summary": "This Bash script packages a Flutter bundle of the TurquoiseMind application into multiple Linux distributable formats. Given command-line arguments for architecture, version, input bundle directory, and output directory, it validates the bundle and icon, prepares a staging sysroot, and produces a portable tarball, a Debian package (.deb), optionally an RPM package (.rpm) if rpmbuild is available, and an AppImage. The script also generates desktop integration files, installs icons and symlinks, and includes packaging hooks (postinst/postrm) to update the desktop database on install/uninstall.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2985,
+        "tokens_output": 499
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "44b20db5c076de282ca1d2ee9075565d7ee12058"
+    },
+    "test/new_games_logic_test.dart": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "test/new_games_logic_test.dart",
+        "functions": [],
+        "language": "Dart",
+        "overview": {
+          "key_responsibilities": [
+            "Set up a temporary file-system environment and mock the path_provider MethodChannel for tests.",
+            "Verify TaquinController behavior for starting games, moving tiles, detecting solved state, and ignoring invalid moves.",
+            "Validate MemoryController matching logic, attempt counting, mismatch timing, and completion scoring.",
+            "Exercise Connect4Controller for horizontal/vertical/diagonal win detection, AI defensive moves, column fullness, and move counting.",
+            "Test HangmanController word selection against language-specific alphabets and confirm win/loss flows and scoring after letter guesses."
+          ],
+          "notable_patterns": [
+            "Uses Flutter's test framework with grouped tests (group/test) and TestWidgetsFlutterBinding for initialization.",
+            "Mocks a platform MethodChannel to provide a temporary path for tests.",
+            "Performs asynchronous controller actions and uses short Future.delayed waits to allow state transitions (e.g., AI moves, UI flip delays) before assertions.",
+            "Interacts directly with controller instances to set up board state, invoke game actions, and inspect properties such as isCompleted, isSolved, winner, finalScore."
+          ],
+          "summary": "This Dart file contains a suite of widget/unit tests for multiple game controllers used in the application: Taquin (sliding puzzle), Memory (matching pairs), Connect4, and Hangman. It configures a temporary directory and a mocked path provider channel for the test environment, then groups related tests that exercise game lifecycle methods (starting new games), game actions (moving tiles, flipping cards, dropping tokens, guessing letters), and end-state conditions (win, loss, completion, scoring). Tests use asynchronous operations and short delays to allow controller state changes and AI responses to settle before assertions.\n\nEach group targets a specific controller behavior: Taquin tests ensure new puzzles are not already solved, validate valid and invalid tile moves and completion detection; Memory tests simulate matching all pairs and confirm mismatch handling and attempt counting; Connect4 tests cover horizontal, vertical and diagonal win detection, AI blocking behavior, and full-column handling; Hangman tests verify that randomly selected words use only allowed alphabet letters and that guessing letters or exhausting allowed wrong guesses produces the appropriate win/loss and scoring outcomes.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 2340,
+        "tokens_output": 529
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:02Z",
+      "model": "gpt-5-mini",
+      "source_sha": "f7c3d03bdbea6da0e99fc01f517c397c4e3aca4d"
+    },
+    "web/index.html": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "raw_source",
+        "file_path": "web/index.html",
+        "functions": [],
+        "language": "HTML",
+        "overview": {
+          "key_responsibilities": [
+            "Declare document-level metadata such as charset, X-UA-Compatible, and a French description for the TurquoiseMind app.",
+            "Provide mobile and iOS-specific meta tags and an Apple touch icon to enable native-like behavior and appearance on mobile devices.",
+            "Supply a replaceable base href placeholder ($FLUTTER_BASE_HREF) to support serving the app from a configurable base path.",
+            "Link the web app manifest (manifest.json) and favicon to integrate the site as a Progressive Web App and supply browser icons.",
+            "Load the Flutter web bootstrap script (flutter_bootstrap.js) asynchronously to initialize the Flutter application in the page body."
+          ],
+          "notable_patterns": [
+            "Uses a build-time placeholder for the base href to support non-root deployment paths",
+            "Includes Progressive Web App artifacts: manifest.json and favicon/apple-touch-icon",
+            "Loads a framework bootstrap script asynchronously to initialize the application"
+          ],
+          "summary": "This HTML file is the entry point for a web application called TurquoiseMind. It defines the document head and body for the app, sets character encoding and compatibility, provides a description meta tag in French, and supplies mobile and iOS-specific meta tags and icon links. The file also contains a base href placeholder ($FLUTTER_BASE_HREF) that is intended to be replaced during build time so the app can be served from a non-root path, and it references a web app manifest and a favicon for browser integration.\n\nIn the body the page loads a Flutter bootstrap script (flutter_bootstrap.js) asynchronously to initialize the Flutter web application. The file centralizes the basic metadata and resource references required by the runtime and the operating system to present the web app correctly on desktop and mobile platforms, including app title, icons, and progressive web app manifest linkage.\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 838,
+        "tokens_output": 451
+      },
+      "extraction_quality": "raw_source",
+      "generated_at": "2026-12-24T11:58:01Z",
+      "model": "gpt-5-mini",
+      "source_sha": "313b7f9dbeb1ac0a03623e7df180ba9a09d02a30"
     }
   },
   "schema_version": "1.0.0"
