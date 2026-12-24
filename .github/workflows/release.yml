@@ -141,14 +141,14 @@ jobs:
             --arch x64 \
             --version "${{ needs.prepare.outputs.version }}" \
             --bundle build/linux/x64/release/bundle \
-            --out dist
+            --out dist \
+            --flutter-version "${{ env.FLUTTER_VERSION }}" \
+            --with-source
 
-      - name: Archives du code source (.tar.gz et .zip)
+      - name: Archive du code source (.zip)
         run: |
           set -euo pipefail
           V="${{ needs.prepare.outputs.version }}"
-          git archive --format=tar.gz --prefix="TurquoiseMind-$V/" \
-            -o "dist/TurquoiseMind-$V-source.tar.gz" HEAD
           git archive --format=zip --prefix="TurquoiseMind-$V/" \
             -o "dist/TurquoiseMind-$V-source.zip" HEAD
 
@@ -191,7 +191,8 @@ jobs:
             --arch arm64 \
             --version "${{ needs.prepare.outputs.version }}" \
             --bundle build/linux/arm64/release/bundle \
-            --out dist
+            --out dist \
+            --flutter-version "${{ env.FLUTTER_VERSION }}"
 
       - name: Publier les fichiers Linux ARM 64 comme artefact
         uses: actions/upload-artifact@v4
@@ -231,8 +232,7 @@ jobs:
             ### Linux (x86_64)
             - `.deb`, `.rpm` — paquets système (installation dans `/opt/turquoisemind`, commande `turquoisemind`)
             - `.AppImage` — exécutable unique
-            - `...-installer.sh` — installateur interactif (dossier d'installation et langue au choix)
-            - `...-portable.tar.gz`
+            - `...-installer.sh` — installateur interactif tout-en-un : choisit `.deb` / `.rpm` / `.AppImage` / `code source (compilation)` selon la distribution, avec dossier d'installation et langue au choix. Le `.sh` contient tous les fichiers nécessaires.
 
             ### Linux ARM 64 (Raspberry Pi 3 et plus, système 64 bits)
             - `.deb`, `.rpm`, `.AppImage`, `...-installer.sh`, `...-portable.tar.gz`

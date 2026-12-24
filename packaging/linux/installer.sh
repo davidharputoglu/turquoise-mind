@@ -1,28 +1,36 @@
 #!/usr/bin/env bash
 # TurquoiseMind — installateur Linux autonome (x86_64 et arm64).
 #
-# Le script d'installation est suivi, après la ligne
-# __TURQUOISEMIND_PAYLOAD_BELOW__, de l'application compressée (tar.gz)
-# ajoutée par packaging/linux/package.sh. Ce fichier est donc le
-# « .sh » d'installation publié dans la release GitHub.
+# Ce script contient, après la ligne __TURQUOISEMIND_PAYLOAD_BELOW__,
+# tous les fichiers de la release : paquet .deb, paquet .rpm, AppImage,
+# code source (.tar.gz) et icône. Une fois lancé, il détecte la famille
+# de la distribution (Debian, RPM, autre) et propose les formats adaptés :
+#   Debian et dérivés : .deb, AppImage, code source (compilation locale)
+#   Red Hat et dérivés : .rpm, AppImage, code source
+#   Autres distributions : AppImage, code source
 #
-# Options :
-#   --dir <dossier>   dossier d'installation
-#   --lang <code>     langue du raccourci bureau : fr en tr es pt it ar
-#   --no-desktop      ne pas créer de raccourci dans le menu applications
-#   --yes             accepter les valeurs par défaut
-#   --uninstall       désinstaller
-#   -h, --help        aide
+# Les placeholders @VERSION@, @ARCH@ et @FLUTTER_VERSION@ sont remplacés
+# par packaging/linux/package.sh au moment de la construction.
 
 set -euo pipefail
 
 APP_NAME="TurquoiseMind"
-BIN_NAME="turquoise_mind"
 DESKTOP_ID="turquoisemind"
-SUPPORTED_LANGS="fr en tr es pt it ar"
+BIN_NAME="turquoise_mind"
+PKG_NAME="turquoisemind"
+VERSION="@VERSION@"
+ARCH="@ARCH@"
+FLUTTER_VERSION="@FLUTTER_VERSION@"
+
+BASE_NAME="$APP_NAME-$VERSION-linux-$ARCH"
+DEB_FILE="$BASE_NAME.deb"
+RPM_FILE="$BASE_NAME.rpm"
+APPIMAGE_FILE="$BASE_NAME.AppImage"
+SOURCE_FILE="$APP_NAME-$VERSION-source.tar.gz"
 
 INSTALL_DIR=""
 LANG_CHOICE=""
+METHOD=""
 NO_DESKTOP=0
 UNINSTALL=0
 ASSUME_YES=0
@@ -33,9 +41,10 @@ TurquoiseMind — installateur Linux
 
 Usage : TurquoiseMind-<version>-linux-<arch>-installer.sh [options]
 
-  --dir <dossier>   Dossier d'installation.
-                    Défaut : /opt/turquoisemind en administrateur (root),
-                    ~/.local/share/turquoisemind sinon.
+  --method <nom>    Méthode d'installation sans passer par le menu :
+                    deb, rpm, appimage ou source.
+                    (deb : Debian et dérivés ; rpm : Red Hat et dérivés.)
+  --dir <dossier>   Dossier d'installation (AppImage et code source).
   --lang <code>     Langue du raccourci bureau : fr, en, tr, es, pt, it, ar.
   --no-desktop      Ne pas créer de raccourci dans le menu applications.
   --yes             Répondre oui par défaut à toutes les questions.
@@ -46,6 +55,7 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --method)     METHOD="${2:-}"; shift 2 ;;
     --dir)        INSTALL_DIR="${2:-}"; shift 2 ;;
     --lang)       LANG_CHOICE="${2:-}"; shift 2 ;;
     --no-desktop) NO_DESKTOP=1; shift ;;
@@ -70,160 +80,314 @@ detect_lang() {
 }
 
 is_supported_lang() {
-  case " $SUPPORTED_LANGS " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+  case " fr en tr es pt it ar " in *" $1 "*) return 0 ;; *) return 1 ;; esac
 }
 
 # Messages de l'installateur dans les 7 langues de l'application.
 msg() {
   local key="$1" arg="${2:-}"
-  case "$key:$LANG_CHOICE" in
-    *:fr)
-      case "$key" in
-        title)           echo "Installation de TurquoiseMind" ;;
-        lang_prompt)     echo "Choisissez la langue / Choose language [1-7] : " ;;
-        dir_prompt)      printf "Dossier d'installation [%s] : " "$arg" ;;
-        desktop_prompt)  printf "Créer un raccourci dans le menu applications ? [O/n] : " ;;
-        uninstall_ask)   printf "Désinstaller TurquoiseMind de %s ? [o/N] : " "$arg" ;;
-        installing)      echo "Installation en cours..." ;;
-        done)            echo "TurquoiseMind est installé." ;;
-        path_label)      echo "Dossier :" ;;
-        launcher_label)  echo "Commande :" ;;
-        desktop_label)   echo "Raccourci menu applications :" ;;
-        none)            echo "aucun" ;;
-        run_hint)        echo "Lancez TurquoiseMind depuis le menu applications, ou avec la commande :" ;;
-        path_hint)       echo "Ajoutez ~/.local/bin à votre PATH si la commande n'est pas trouvée." ;;
-        uninstalling)    echo "Désinstallation..." ;;
-        uninstalled)     echo "TurquoiseMind a été désinstallé." ;;
-        not_installed)   echo "Aucune installation de TurquoiseMind enregistrée pour cet utilisateur." ;;
-        bad_lang)        echo "Langue inconnue (fr, en, tr, es, pt, it, ar). Langue par défaut : fr." ;;
-        cancelled)       echo "Installation annulée." ;;
-      esac ;;
-    *:en)
-      case "$key" in
-        title)           echo "Installing TurquoiseMind" ;;
-        lang_prompt)     echo "Choose language / Choisissez la langue [1-7] : " ;;
-        dir_prompt)      printf "Installation folder [%s] : " "$arg" ;;
-        desktop_prompt)  printf "Create an application menu shortcut? [Y/n] : " ;;
-        uninstall_ask)   printf "Uninstall TurquoiseMind from %s? [y/N] : " "$arg" ;;
-        installing)      echo "Installing..." ;;
-        done)            echo "TurquoiseMind is installed." ;;
-        path_label)      echo "Folder:" ;;
-        launcher_label)  echo "Command:" ;;
-        desktop_label)   echo "Application menu shortcut:" ;;
-        none)            echo "none" ;;
-        run_hint)        echo "Start TurquoiseMind from the application menu, or with the command:" ;;
-        path_hint)       echo "Add ~/.local/bin to your PATH if the command is not found." ;;
-        uninstalling)    echo "Uninstalling..." ;;
-        uninstalled)     echo "TurquoiseMind has been uninstalled." ;;
-        not_installed)   echo "No TurquoiseMind installation recorded for this user." ;;
-        bad_lang)        echo "Unknown language (fr, en, tr, es, pt, it, ar). Default: fr." ;;
-        cancelled)       echo "Installation cancelled." ;;
-      esac ;;
-    *:tr)
-      case "$key" in
-        title)           echo "TurquoiseMind kurulumu" ;;
-        lang_prompt)     echo "Dil seçin / Choose language [1-7] : " ;;
-        dir_prompt)      printf "Kurulum klasörü [%s] : " "$arg" ;;
-        desktop_prompt)  printf "Uygulama menüsünde kısayol oluşturulsun mu? [E/h] : " ;;
-        uninstall_ask)   printf "TurquoiseMind %s klasöründen kaldırılsın mı? [e/H] : " "$arg" ;;
-        installing)      echo "Kuruluyor..." ;;
-        done)            echo "TurquoiseMind kuruldu." ;;
-        path_label)      echo "Klasör:" ;;
-        launcher_label)  echo "Komut:" ;;
-        desktop_label)   echo "Uygulama menüsü kısayolu:" ;;
-        none)            echo "yok" ;;
-        run_hint)        echo "TurquoiseMind'ı uygulama menüsünden veya şu komutla başlatın:" ;;
-        path_hint)       echo "Komut bulunamazsa ~/.local/bin klasörünü PATH değişkeninize ekleyin." ;;
-        uninstalling)    echo "Kaldırılıyor..." ;;
-        uninstalled)     echo "TurquoiseMind kaldırıldı." ;;
-        not_installed)   echo "Bu kullanıcı için kayıtlı TurquoiseMind kurulumu yok." ;;
-        bad_lang)        echo "Bilinmeyen dil (fr, en, tr, es, pt, it, ar). Varsayılan: fr." ;;
-        cancelled)       echo "Kurulum iptal edildi." ;;
-      esac ;;
-    *:es)
-      case "$key" in
-        title)           echo "Instalación de TurquoiseMind" ;;
-        lang_prompt)     echo "Elija el idioma / Choose language [1-7] : " ;;
-        dir_prompt)      printf "Carpeta de instalación [%s] : " "$arg" ;;
-        desktop_prompt)  printf "¿Crear un acceso directo en el menú de aplicaciones? [S/n] : " ;;
-        uninstall_ask)   printf "¿Desinstalar TurquoiseMind de %s? [s/N] : " "$arg" ;;
-        installing)      echo "Instalando..." ;;
-        done)            echo "TurquoiseMind está instalado." ;;
-        path_label)      echo "Carpeta:" ;;
-        launcher_label)  echo "Comando:" ;;
-        desktop_label)   echo "Acceso directo en el menú:" ;;
-        none)            echo "ninguno" ;;
-        run_hint)        echo "Inicie TurquoiseMind desde el menú de aplicaciones o con el comando:" ;;
-        path_hint)       echo "Añada ~/.local/bin a su PATH si no se encuentra el comando." ;;
-        uninstalling)    echo "Desinstalando..." ;;
-        uninstalled)     echo "TurquoiseMind se ha desinstalado." ;;
-        not_installed)   echo "No hay ninguna instalación de TurquoiseMind registrada para este usuario." ;;
-        bad_lang)        echo "Idioma desconocido (fr, en, tr, es, pt, it, ar). Por defecto: fr." ;;
-        cancelled)       echo "Instalación cancelada." ;;
-      esac ;;
-    *:pt)
-      case "$key" in
-        title)           echo "Instalação do TurquoiseMind" ;;
-        lang_prompt)     echo "Escolha o idioma / Choose language [1-7] : " ;;
-        dir_prompt)      printf "Pasta de instalação [%s] : " "$arg" ;;
-        desktop_prompt)  printf "Criar um atalho no menu de aplicativos? [S/n] : " ;;
-        uninstall_ask)   printf "Desinstalar o TurquoiseMind de %s? [s/N] : " "$arg" ;;
-        installing)      echo "Instalando..." ;;
-        done)            echo "TurquoiseMind está instalado." ;;
-        path_label)      echo "Pasta:" ;;
-        launcher_label)  echo "Comando:" ;;
-        desktop_label)   echo "Atalho no menu:" ;;
-        none)            echo "nenhum" ;;
-        run_hint)        echo "Inicie o TurquoiseMind pelo menu de aplicativos ou com o comando:" ;;
-        path_hint)       echo "Adicione ~/.local/bin ao seu PATH se o comando não for encontrado." ;;
-        uninstalling)    echo "Desinstalando..." ;;
-        uninstalled)     echo "O TurquoiseMind foi desinstalado." ;;
-        not_installed)   echo "Nenhuma instalação do TurquoiseMind registrada para este usuário." ;;
-        bad_lang)        echo "Idioma desconhecido (fr, en, tr, es, pt, it, ar). Padrão: fr." ;;
-        cancelled)       echo "Instalação cancelada." ;;
-      esac ;;
-    *:it)
-      case "$key" in
-        title)           echo "Installazione di TurquoiseMind" ;;
-        lang_prompt)     echo "Scegli la lingua / Choose language [1-7] : " ;;
-        dir_prompt)      printf "Cartella di installazione [%s] : " "$arg" ;;
-        desktop_prompt)  printf "Creare un collegamento nel menu applicazioni? [S/n] : " ;;
-        uninstall_ask)   printf "Disinstallare TurquoiseMind da %s? [s/N] : " "$arg" ;;
-        installing)      echo "Installazione in corso..." ;;
-        done)            echo "TurquoiseMind è installato." ;;
-        path_label)      echo "Cartella:" ;;
-        launcher_label)  echo "Comando:" ;;
-        desktop_label)   echo "Collegamento nel menu:" ;;
-        none)            echo "nessuno" ;;
-        run_hint)        echo "Avvia TurquoiseMind dal menu applicazioni o con il comando:" ;;
-        path_hint)       echo "Aggiungi ~/.local/bin al PATH se il comando non viene trovato." ;;
-        uninstalling)    echo "Disinstallazione..." ;;
-        uninstalled)     echo "TurquoiseMind è stato disinstallato." ;;
-        not_installed)   echo "Nessuna installazione di TurquoiseMind registrata per questo utente." ;;
-        bad_lang)        echo "Lingua sconosciuta (fr, en, tr, es, pt, it, ar). Predefinita: fr." ;;
-        cancelled)       echo "Installazione annullata." ;;
-      esac ;;
-    *:ar)
-      case "$key" in
-        title)           echo "تثبيت TurquoiseMind" ;;
-        lang_prompt)     echo "اختر اللغة / Choose language [1-7] : " ;;
-        dir_prompt)      printf "مجلد التثبيت [%s] : " "$arg" ;;
-        desktop_prompt)  printf "إنشاء اختصار في قائمة التطبيقات؟ [ن/ي] : " ;;
-        uninstall_ask)   printf "إزالة TurquoiseMind من %s؟ [ن/ي] : " "$arg" ;;
-        installing)      echo "جارٍ التثبيت..." ;;
-        done)            echo "تم تثبيت TurquoiseMind." ;;
-        path_label)      echo "المجلد:" ;;
-        launcher_label)  echo "الأمر:" ;;
-        desktop_label)   echo "اختصار قائمة التطبيقات:" ;;
-        none)            echo "لا يوجد" ;;
-        run_hint)        echo "شغّل TurquoiseMind من قائمة التطبيقات أو بالأمر:" ;;
-        path_hint)       echo "أضف ‎~/.local/bin إلى PATH إذا لم يُعثر على الأمر." ;;
-        uninstalling)    echo "جارٍ الإزالة..." ;;
-        uninstalled)     echo "تمت إزالة TurquoiseMind." ;;
-        not_installed)   echo "لا يوجد تثبيت مسجّل لـ TurquoiseMind لهذا المستخدم." ;;
-        bad_lang)        echo "لغة غير معروفة (fr, en, tr, es, pt, it, ar). الافتراضية: fr." ;;
-        cancelled)       echo "تم إلغاء التثبيت." ;;
-      esac ;;
+  case "$LANG_CHOICE" in
+    fr) case "$key" in
+      title)                echo "Installation de TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "Choisissez la langue / Choose language [1-7] : " ;;
+      detect_family)        printf "Système détecté : %s\n" "$arg" ;;
+      family_debian)        echo "Debian et dérivés" ;;
+      family_rpm)           echo "Red Hat / Fedora et dérivés" ;;
+      family_other)         echo "autre distribution" ;;
+      method_prompt)        echo "Que voulez-vous installer ?" ;;
+      method_deb)           echo "Paquet .deb (installation système)" ;;
+      method_rpm)           echo "Paquet .rpm (installation système)" ;;
+      method_appimage)      echo "AppImage (fichier unique, sans installation système)" ;;
+      method_source)        echo "Code source (compilation locale)" ;;
+      choice_prompt)        printf "Votre choix [%s] : " "$arg" ;;
+      bad_choice)           echo "Choix invalide, valeur par défaut utilisée." ;;
+      dir_prompt)           printf "Dossier d'installation [%s] : " "$arg" ;;
+      desktop_prompt)       printf "Créer un raccourci dans le menu applications ? [O/n] : " ;;
+      uninstall_ask)        printf "Désinstaller TurquoiseMind ? [o/N] : " ;;
+      installing)           echo "Installation en cours..." ;;
+      done)                 echo "TurquoiseMind est installé." ;;
+      path_label)           echo "Dossier :" ;;
+      launcher_label)       echo "Commande :" ;;
+      desktop_label)        echo "Raccourci menu applications :" ;;
+      none)                 echo "aucun" ;;
+      run_hint)             echo "Lancez TurquoiseMind depuis le menu applications, ou avec la commande :" ;;
+      path_hint)            echo "Ajoutez ~/.local/bin à votre PATH si la commande n'est pas trouvée." ;;
+      uninstalling)         echo "Désinstallation..." ;;
+      uninstalled)          echo "TurquoiseMind a été désinstallé." ;;
+      not_installed)        echo "Aucune installation de TurquoiseMind enregistrée pour cet utilisateur." ;;
+      bad_lang)             echo "Langue inconnue (fr, en, tr, es, pt, it, ar). Langue par défaut : fr." ;;
+      bad_method)           echo "Méthode inconnue ou non disponible sur cette distribution : $arg" ;;
+      cancelled)            echo "Installation annulée." ;;
+      need_root)            echo "Droits administrateur requis (root ou sudo) pour installer ce paquet." ;;
+      pkg_installing)       echo "Installation du paquet système..." ;;
+      pkg_done)             echo "Paquet installé. Désinstallation : avec votre gestionnaire de paquets (paquet turquoisemind)." ;;
+      tools_missing)        printf "Outils manquants pour compiler : %s\n" "$arg" ;;
+      tools_hint)           echo "Installez-les puis relancez ce fichier. Exemples :" ;;
+      flutter_prompt)       printf "Flutter n'est pas installé. Télécharger Flutter %s (environ 1 Go) ? [O/n] : " "$arg" ;;
+      flutter_downloading)  echo "Téléchargement de Flutter..." ;;
+      flutter_failed)       echo "Téléchargement de Flutter impossible. Installez Flutter manuellement puis relancez." ;;
+      source_building)      echo "Compilation en cours, cela peut prendre plusieurs minutes..." ;;
+      source_build_failed)  echo "La compilation a échoué." ;;
+      download_tool_missing) echo "curl ou wget est nécessaire pour télécharger Flutter." ;;
+    esac ;;
+    en) case "$key" in
+      title)                echo "Installing TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "Choose language / Choisissez la langue [1-7] : " ;;
+      detect_family)        printf "Detected system: %s\n" "$arg" ;;
+      family_debian)        echo "Debian and derivatives" ;;
+      family_rpm)           echo "Red Hat / Fedora and derivatives" ;;
+      family_other)         echo "other distribution" ;;
+      method_prompt)        echo "What do you want to install?" ;;
+      method_deb)           echo ".deb package (system install)" ;;
+      method_rpm)           echo ".rpm package (system install)" ;;
+      method_appimage)      echo "AppImage (single file, no system install)" ;;
+      method_source)        echo "Source code (local build)" ;;
+      choice_prompt)        printf "Your choice [%s] : " "$arg" ;;
+      bad_choice)           echo "Invalid choice, default used." ;;
+      dir_prompt)           printf "Installation folder [%s] : " "$arg" ;;
+      desktop_prompt)       printf "Create an application menu shortcut? [Y/n] : " ;;
+      uninstall_ask)        printf "Uninstall TurquoiseMind? [y/N] : " ;;
+      installing)           echo "Installing..." ;;
+      done)                 echo "TurquoiseMind is installed." ;;
+      path_label)           echo "Folder:" ;;
+      launcher_label)       echo "Command:" ;;
+      desktop_label)        echo "Application menu shortcut:" ;;
+      none)                 echo "none" ;;
+      run_hint)             echo "Start TurquoiseMind from the application menu, or with the command:" ;;
+      path_hint)            echo "Add ~/.local/bin to your PATH if the command is not found." ;;
+      uninstalling)         echo "Uninstalling..." ;;
+      uninstalled)          echo "TurquoiseMind has been uninstalled." ;;
+      not_installed)        echo "No TurquoiseMind installation recorded for this user." ;;
+      bad_lang)             echo "Unknown language (fr, en, tr, es, pt, it, ar). Default: fr." ;;
+      bad_method)           echo "Unknown method or not available on this distribution: $arg" ;;
+      cancelled)            echo "Installation cancelled." ;;
+      need_root)            echo "Administrator rights (root or sudo) are required to install this package." ;;
+      pkg_installing)       echo "Installing the system package..." ;;
+      pkg_done)             echo "Package installed. To remove it, use your package manager (package turquoisemind)." ;;
+      tools_missing)        printf "Missing tools to build: %s\n" "$arg" ;;
+      tools_hint)           echo "Install them, then run this file again. Examples:" ;;
+      flutter_prompt)       printf "Flutter is not installed. Download Flutter %s (about 1 GB)? [Y/n] : " "$arg" ;;
+      flutter_downloading)  echo "Downloading Flutter..." ;;
+      flutter_failed)       echo "Flutter download failed. Install Flutter manually, then run this file again." ;;
+      source_building)      echo "Building, this may take several minutes..." ;;
+      source_build_failed)  echo "The build failed." ;;
+      download_tool_missing) echo "curl or wget is required to download Flutter." ;;
+    esac ;;
+    tr) case "$key" in
+      title)                echo "TurquoiseMind $VERSION ($ARCH) kurulumu" ;;
+      lang_prompt)          printf "Dil seçin / Choose language [1-7] : " ;;
+      detect_family)        printf "Algılanan sistem: %s\n" "$arg" ;;
+      family_debian)        echo "Debian ve türevleri" ;;
+      family_rpm)           echo "Red Hat / Fedora ve türevleri" ;;
+      family_other)         echo "diğer dağıtım" ;;
+      method_prompt)        echo "Neyi kurmak istiyorsunuz?" ;;
+      method_deb)           echo ".deb paketi (sistem kurulumu)" ;;
+      method_rpm)           echo ".rpm paketi (sistem kurulumu)" ;;
+      method_appimage)      echo "AppImage (tek dosya, sistem kurulumu yok)" ;;
+      method_source)        echo "Kaynak kodu (yerel derleme)" ;;
+      choice_prompt)        printf "Seçiminiz [%s] : " "$arg" ;;
+      bad_choice)           echo "Geçersiz seçim, varsayılan kullanıldı." ;;
+      dir_prompt)           printf "Kurulum klasörü [%s] : " "$arg" ;;
+      desktop_prompt)       printf "Uygulama menüsünde kısayol oluşturulsun mu? [E/h] : " ;;
+      uninstall_ask)        printf "TurquoiseMind kaldırılsın mı? [e/H] : " ;;
+      installing)           echo "Kuruluyor..." ;;
+      done)                 echo "TurquoiseMind kuruldu." ;;
+      path_label)           echo "Klasör:" ;;
+      launcher_label)       echo "Komut:" ;;
+      desktop_label)        echo "Uygulama menüsü kısayolu:" ;;
+      none)                 echo "yok" ;;
+      run_hint)             echo "TurquoiseMind'ı uygulama menüsünden veya şu komutla başlatın:" ;;
+      path_hint)            echo "Komut bulunamazsa ~/.local/bin klasörünü PATH değişkeninize ekleyin." ;;
+      uninstalling)         echo "Kaldırılıyor..." ;;
+      uninstalled)          echo "TurquoiseMind kaldırıldı." ;;
+      not_installed)        echo "Bu kullanıcı için kayıtlı TurquoiseMind kurulumu yok." ;;
+      bad_lang)             echo "Bilinmeyen dil (fr, en, tr, es, pt, it, ar). Varsayılan: fr." ;;
+      bad_method)           echo "Bilinmeyen yöntem ya da bu dağıtımda kullanılamaz: $arg" ;;
+      cancelled)            echo "Kurulum iptal edildi." ;;
+      need_root)            echo "Bu paketi kurmak için yönetici hakları (root veya sudo) gerekir." ;;
+      pkg_installing)       echo "Sistem paketi kuruluyor..." ;;
+      pkg_done)             echo "Paket kuruldu. Kaldırmak için paket yöneticinizi kullanın (paket turquoisemind)." ;;
+      tools_missing)        printf "Derleme için eksik araçlar: %s\n" "$arg" ;;
+      tools_hint)           echo "Bunları kurun ve bu dosyayı yeniden çalıştırın. Örnekler:" ;;
+      flutter_prompt)       printf "Flutter kurulu değil. Flutter %s indirilsin mi (yaklaşık 1 GB)? [E/h] : " "$arg" ;;
+      flutter_downloading)  echo "Flutter indiriliyor..." ;;
+      flutter_failed)       echo "Flutter indirilemedi. Flutter'ı elle kurun ve bu dosyayı yeniden çalıştırın." ;;
+      source_building)      echo "Derleniyor, bu birkaç dakika sürebilir..." ;;
+      source_build_failed)  echo "Derleme başarısız oldu." ;;
+      download_tool_missing) echo "Flutter indirmek için curl veya wget gerekir." ;;
+    esac ;;
+    es) case "$key" in
+      title)                echo "Instalación de TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "Elija el idioma / Choose language [1-7] : " ;;
+      detect_family)        printf "Sistema detectado: %s\n" "$arg" ;;
+      family_debian)        echo "Debian y derivados" ;;
+      family_rpm)           echo "Red Hat / Fedora y derivados" ;;
+      family_other)         echo "otra distribución" ;;
+      method_prompt)        echo "¿Qué desea instalar?" ;;
+      method_deb)           echo "Paquete .deb (instalación del sistema)" ;;
+      method_rpm)           echo "Paquete .rpm (instalación del sistema)" ;;
+      method_appimage)      echo "AppImage (archivo único, sin instalación)" ;;
+      method_source)        echo "Código fuente (compilación local)" ;;
+      choice_prompt)        printf "Su elección [%s] : " "$arg" ;;
+      bad_choice)           echo "Elección no válida, se usa el valor por defecto." ;;
+      dir_prompt)           printf "Carpeta de instalación [%s] : " "$arg" ;;
+      desktop_prompt)       printf "¿Crear un acceso directo en el menú de aplicaciones? [S/n] : " ;;
+      uninstall_ask)        printf "¿Desinstalar TurquoiseMind? [s/N] : " ;;
+      installing)           echo "Instalando..." ;;
+      done)                 echo "TurquoiseMind está instalado." ;;
+      path_label)           echo "Carpeta:" ;;
+      launcher_label)       echo "Comando:" ;;
+      desktop_label)        echo "Acceso directo en el menú:" ;;
+      none)                 echo "ninguno" ;;
+      run_hint)             echo "Inicie TurquoiseMind desde el menú de aplicaciones o con el comando:" ;;
+      path_hint)            echo "Añada ~/.local/bin a su PATH si no se encuentra el comando." ;;
+      uninstalling)         echo "Desinstalando..." ;;
+      uninstalled)          echo "TurquoiseMind se ha desinstalado." ;;
+      not_installed)        echo "No hay ninguna instalación de TurquoiseMind registrada para este usuario." ;;
+      bad_lang)             echo "Idioma desconocido (fr, en, tr, es, pt, it, ar). Por defecto: fr." ;;
+      bad_method)           echo "Método desconocido o no disponible en esta distribución: $arg" ;;
+      cancelled)            echo "Instalación cancelada." ;;
+      need_root)            echo "Se necesitan permisos de administrador (root o sudo) para instalar este paquete." ;;
+      pkg_installing)       echo "Instalando el paquete del sistema..." ;;
+      pkg_done)             echo "Paquete instalado. Para desinstalarlo, use su gestor de paquetes (paquete turquoisemind)." ;;
+      tools_missing)        printf "Faltan herramientas para compilar: %s\n" "$arg" ;;
+      tools_hint)           echo "Instálelas y vuelva a ejecutar este archivo. Ejemplos:" ;;
+      flutter_prompt)       printf "Flutter no está instalado. ¿Descargar Flutter %s (unos 1 GB)? [S/n] : " "$arg" ;;
+      flutter_downloading)  echo "Descargando Flutter..." ;;
+      flutter_failed)       echo "No se pudo descargar Flutter. Instálelo manualmente y vuelva a ejecutar." ;;
+      source_building)      echo "Compilando, puede tardar varios minutos..." ;;
+      source_build_failed)  echo "La compilación ha fallado." ;;
+      download_tool_missing) echo "Se necesita curl o wget para descargar Flutter." ;;
+    esac ;;
+    pt) case "$key" in
+      title)                echo "Instalação do TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "Escolha o idioma / Choose language [1-7] : " ;;
+      detect_family)        printf "Sistema detetado: %s\n" "$arg" ;;
+      family_debian)        echo "Debian e derivados" ;;
+      family_rpm)           echo "Red Hat / Fedora e derivados" ;;
+      family_other)         echo "outra distribuição" ;;
+      method_prompt)        echo "O que deseja instalar?" ;;
+      method_deb)           echo "Pacote .deb (instalação no sistema)" ;;
+      method_rpm)           echo "Pacote .rpm (instalação no sistema)" ;;
+      method_appimage)      echo "AppImage (arquivo único, sem instalação)" ;;
+      method_source)        echo "Código-fonte (compilação local)" ;;
+      choice_prompt)        printf "Sua escolha [%s] : " "$arg" ;;
+      bad_choice)           echo "Escolha inválida, valor padrão usado." ;;
+      dir_prompt)           printf "Pasta de instalação [%s] : " "$arg" ;;
+      desktop_prompt)       printf "Criar um atalho no menu de aplicativos? [S/n] : " ;;
+      uninstall_ask)        printf "Desinstalar o TurquoiseMind? [s/N] : " ;;
+      installing)           echo "Instalando..." ;;
+      done)                 echo "TurquoiseMind está instalado." ;;
+      path_label)           echo "Pasta:" ;;
+      launcher_label)       echo "Comando:" ;;
+      desktop_label)        echo "Atalho no menu:" ;;
+      none)                 echo "nenhum" ;;
+      run_hint)             echo "Inicie o TurquoiseMind pelo menu de aplicativos ou com o comando:" ;;
+      path_hint)            echo "Adicione ~/.local/bin ao seu PATH se o comando não for encontrado." ;;
+      uninstalling)         echo "Desinstalando..." ;;
+      uninstalled)          echo "O TurquoiseMind foi desinstalado." ;;
+      not_installed)        echo "Nenhuma instalação do TurquoiseMind registrada para este usuário." ;;
+      bad_lang)             echo "Idioma desconhecido (fr, en, tr, es, pt, it, ar). Padrão: fr." ;;
+      bad_method)           echo "Método desconhecido ou indisponível nesta distribuição: $arg" ;;
+      cancelled)            echo "Instalação cancelada." ;;
+      need_root)            echo "São necessários privilégios de administrador (root ou sudo) para instalar este pacote." ;;
+      pkg_installing)       echo "Instalando o pacote do sistema..." ;;
+      pkg_done)             echo "Pacote instalado. Para removê-lo, use seu gerenciador de pacotes (pacote turquoisemind)." ;;
+      tools_missing)        printf "Ferramentas ausentes para compilar: %s\n" "$arg" ;;
+      tools_hint)           echo "Instale-as e execute este arquivo novamente. Exemplos:" ;;
+      flutter_prompt)       printf "O Flutter não está instalado. Baixar o Flutter %s (cerca de 1 GB)? [S/n] : " "$arg" ;;
+      flutter_downloading)  echo "Baixando o Flutter..." ;;
+      flutter_failed)       echo "Não foi possível baixar o Flutter. Instale-o manualmente e execute novamente." ;;
+      source_building)      echo "Compilando, isso pode levar vários minutos..." ;;
+      source_build_failed)  echo "A compilação falhou." ;;
+      download_tool_missing) echo "curl ou wget é necessário para baixar o Flutter." ;;
+    esac ;;
+    it) case "$key" in
+      title)                echo "Installazione di TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "Scegli la lingua / Choose language [1-7] : " ;;
+      detect_family)        printf "Sistema rilevato: %s\n" "$arg" ;;
+      family_debian)        echo "Debian e derivate" ;;
+      family_rpm)           echo "Red Hat / Fedora e derivate" ;;
+      family_other)         echo "altra distribuzione" ;;
+      method_prompt)        echo "Cosa vuoi installare?" ;;
+      method_deb)           echo "Pacchetto .deb (installazione di sistema)" ;;
+      method_rpm)           echo "Pacchetto .rpm (installazione di sistema)" ;;
+      method_appimage)      echo "AppImage (file unico, senza installazione)" ;;
+      method_source)        echo "Codice sorgente (compilazione locale)" ;;
+      choice_prompt)        printf "La tua scelta [%s] : " "$arg" ;;
+      bad_choice)           echo "Scelta non valida, usato il valore predefinito." ;;
+      dir_prompt)           printf "Cartella di installazione [%s] : " "$arg" ;;
+      desktop_prompt)       printf "Creare un collegamento nel menu applicazioni? [S/n] : " ;;
+      uninstall_ask)        printf "Disinstallare TurquoiseMind? [s/N] : " ;;
+      installing)           echo "Installazione in corso..." ;;
+      done)                 echo "TurquoiseMind è installato." ;;
+      path_label)           echo "Cartella:" ;;
+      launcher_label)       echo "Comando:" ;;
+      desktop_label)        echo "Collegamento nel menu:" ;;
+      none)                 echo "nessuno" ;;
+      run_hint)             echo "Avvia TurquoiseMind dal menu applicazioni o con il comando:" ;;
+      path_hint)            echo "Aggiungi ~/.local/bin al PATH se il comando non viene trovato." ;;
+      uninstalling)         echo "Disinstallazione..." ;;
+      uninstalled)          echo "TurquoiseMind è stato disinstallato." ;;
+      not_installed)        echo "Nessuna installazione di TurquoiseMind registrata per questo utente." ;;
+      bad_lang)             echo "Lingua sconosciuta (fr, en, tr, es, pt, it, ar). Predefinita: fr." ;;
+      bad_method)           echo "Metodo sconosciuto o non disponibile su questa distribuzione: $arg" ;;
+      cancelled)            echo "Installazione annullata." ;;
+      need_root)            echo "Servono diritti di amministratore (root o sudo) per installare questo pacchetto." ;;
+      pkg_installing)       echo "Installazione del pacchetto di sistema..." ;;
+      pkg_done)             echo "Pacchetto installato. Per rimuoverlo usa il tuo gestore di pacchetti (pacchetto turquoisemind)." ;;
+      tools_missing)        printf "Strumenti mancanti per compilare: %s\n" "$arg" ;;
+      tools_hint)           echo "Installali e rilancia questo file. Esempi:" ;;
+      flutter_prompt)       printf "Flutter non è installato. Scaricare Flutter %s (circa 1 GB)? [S/n] : " "$arg" ;;
+      flutter_downloading)  echo "Download di Flutter..." ;;
+      flutter_failed)       echo "Download di Flutter non riuscito. Installa Flutter manualmente e riprova." ;;
+      source_building)      echo "Compilazione in corso, può richiedere diversi minuti..." ;;
+      source_build_failed)  echo "La compilazione non è riuscita." ;;
+      download_tool_missing) echo "Serve curl o wget per scaricare Flutter." ;;
+    esac ;;
+    ar) case "$key" in
+      title)                echo "تثبيت TurquoiseMind $VERSION ($ARCH)" ;;
+      lang_prompt)          printf "اختر اللغة / Choose language [1-7] : " ;;
+      detect_family)        printf "النظام المكتشف: %s\n" "$arg" ;;
+      family_debian)        echo "Debian ومشتقاتها" ;;
+      family_rpm)           echo "Red Hat / Fedora ومشتقاتها" ;;
+      family_other)         echo "توزيعة أخرى" ;;
+      method_prompt)        echo "ماذا تريد أن تثبّت؟" ;;
+      method_deb)           echo "حزمة .deb (تثبيت في النظام)" ;;
+      method_rpm)           echo "حزمة .rpm (تثبيت في النظام)" ;;
+      method_appimage)      echo "AppImage (ملف واحد، بدون تثبيت في النظام)" ;;
+      method_source)        echo "الشيفرة المصدرية (بناء محلي)" ;;
+      choice_prompt)        printf "اختيارك [%s] : " "$arg" ;;
+      bad_choice)           echo "اختيار غير صالح، تم استخدام القيمة الافتراضية." ;;
+      dir_prompt)           printf "مجلد التثبيت [%s] : " "$arg" ;;
+      desktop_prompt)       printf "إنشاء اختصار في قائمة التطبيقات؟ [ن/ي] : " ;;
+      uninstall_ask)        printf "إزالة TurquoiseMind؟ [ن/ي] : " ;;
+      installing)           echo "جارٍ التثبيت..." ;;
+      done)                 echo "تم تثبيت TurquoiseMind." ;;
+      path_label)           echo "المجلد:" ;;
+      launcher_label)       echo "الأمر:" ;;
+      desktop_label)        echo "اختصار قائمة التطبيقات:" ;;
+      none)                 echo "لا يوجد" ;;
+      run_hint)             echo "شغّل TurquoiseMind من قائمة التطبيقات أو بالأمر:" ;;
+      path_hint)            echo "أضف ‎~/.local/bin إلى PATH إذا لم يُعثر على الأمر." ;;
+      uninstalling)         echo "جارٍ الإزالة..." ;;
+      uninstalled)          echo "تمت إزالة TurquoiseMind." ;;
+      not_installed)        echo "لا يوجد تثبيت مسجّل لـ TurquoiseMind لهذا المستخدم." ;;
+      bad_lang)             echo "لغة غير معروفة (fr, en, tr, es, pt, it, ar). الافتراضية: fr." ;;
+      bad_method)           echo "طريقة غير معروفة أو غير متاحة على هذه التوزيعة: $arg" ;;
+      cancelled)            echo "تم إلغاء التثبيت." ;;
+      need_root)            echo "صلاحيات المسؤول (root أو sudo) مطلوبة لتثبيت هذه الحزمة." ;;
+      pkg_installing)       echo "جارٍ تثبيت حزمة النظام..." ;;
+      pkg_done)             echo "تم تثبيت الحزمة. لإزالتها استخدم مدير الحزم (الحزمة turquoisemind)." ;;
+      tools_missing)        printf "أدوات ناقصة للبناء: %s\n" "$arg" ;;
+      tools_hint)           echo "ثبّتها ثم أعد تشغيل هذا الملف. أمثلة:" ;;
+      flutter_prompt)       printf "Flutter غير مثبّت. تنزيل Flutter %s (حوالي 1 غيغابايت)؟ [ن/ي] : " "$arg" ;;
+      flutter_downloading)  echo "جارٍ تنزيل Flutter..." ;;
+      flutter_failed)       echo "تعذّر تنزيل Flutter. ثبّته يدويًا ثم أعد المحاولة." ;;
+      source_building)      echo "جارٍ البناء، قد يستغرق عدة دقائق..." ;;
+      source_build_failed)  echo "فشل البناء." ;;
+      download_tool_missing) echo "يجب توفّر curl أو wget لتنزيل Flutter." ;;
+    esac ;;
   esac
 }
 
@@ -238,16 +402,6 @@ desktop_comment() {
     it) echo "Gioco di logica ispirato all'eredità turcica" ;;
     ar) echo "لعبة ألغاز مستوحاة من التراث التركي" ;;
   esac
-}
-
-choose_lang() {
-  local default_code
-  default_code="$(detect_lang)"
-  case "$default_code" in
-    fr) echo "1" ;; en) echo "2" ;; tr) echo "3" ;; es) echo "4" ;;
-    pt) echo "5" ;; it) echo "6" ;; ar) echo "7" ;;
-  esac
-  return 0
 }
 
 lang_from_number() {
@@ -265,24 +419,53 @@ answer_is_yes() {
   esac
 }
 
-# --------------------------- Dossiers par défaut ---------------------------
+# ------------------------- Détection de la distribution -------------------------
+
+# Retourne "debian" (ou dérivés), "rpm" (Red Hat, Fedora, SUSE...) ou "other".
+detect_family() {
+  local id="" like=""
+  if [ -r /etc/os-release ]; then
+    id="$( . /etc/os-release 2>/dev/null; printf '%s' "${ID:-}" )"
+    like="$( . /etc/os-release 2>/dev/null; printf '%s' "${ID_LIKE:-}" )"
+  fi
+  local tokens=" $id $like "
+  case "$tokens" in
+    *" debian "*|*" ubuntu "*|*" raspbian "*|*" linuxmint "*|*" pop "*|*" elementary "*|*" zorin "*|*" kali "*)
+      echo debian ;;
+    *" rhel "*|*" redhat "*|*" fedora "*|*" centos "*|*" rocky "*|*" almalinux "*|*" ol "*|*" suse "*|*" opensuse "*|*" mageia "*)
+      echo rpm ;;
+    *)
+      echo other ;;
+  esac
+}
+
+OS_ID="linux"
+if [ -r /etc/os-release ]; then
+  OS_ID="$( . /etc/os-release 2>/dev/null; printf '%s' "${PRETTY_NAME:-${ID:-linux}}" )"
+fi
+
+FAMILY="$(detect_family)"
 
 if [ "$(id -u)" -eq 0 ]; then
-  DEFAULT_DIR="/opt/turquoisemind"
+  IS_ROOT=1
+  DEFAULT_APPIMAGE_DIR="/opt/turquoisemind"
+  DEFAULT_SOURCE_DIR="/opt/turquoisemind"
   DEFAULT_BIN_DIR="/usr/local/bin"
   DEFAULT_APPS_DIR="/usr/share/applications"
   DEFAULT_ICON_DIR="/usr/share/icons/hicolor/512x512/apps"
-  IS_ROOT=1
 else
-  DEFAULT_DIR="$HOME/.local/share/turquoisemind"
+  IS_ROOT=0
+  DEFAULT_APPIMAGE_DIR="$HOME/Applications"
+  DEFAULT_SOURCE_DIR="$HOME/.local/share/turquoisemind"
   DEFAULT_BIN_DIR="$HOME/.local/bin"
   DEFAULT_APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   DEFAULT_ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/512x512/apps"
-  IS_ROOT=0
 fi
 
 STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/turquoisemind"
 STATE_FILE="$STATE_DIR/install.env"
+CACHE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/turquoisemind"
+FLUTTER_CACHE="$CACHE_ROOT/flutter"
 
 # Ligne de l'archive collée à la fin de ce script.
 SELF="$0"
@@ -299,124 +482,17 @@ extract_payload() {
   tail -n +"$((line + 1))" "$SELF" | tar -xz -C "$dest"
 }
 
-# ------------------------------ Désinstallation ------------------------------
-
-if [ "$UNINSTALL" -eq 1 ]; then
-  LANG_CHOICE="${LANG_CHOICE:-$(detect_lang)}"
-  if [ -f "$STATE_FILE" ]; then
-    # shellcheck disable=SC1090
-    . "$STATE_FILE"
-  fi
-  if [ -z "${STATE_INSTALL_DIR:-}" ] && [ -z "${INSTALL_DIR:-}" ]; then
-    msg not_installed
-    exit 1
-  fi
-  TARGET_DIR="${INSTALL_DIR:-${STATE_INSTALL_DIR:-}}"
-  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-    printf '%s' "$(msg uninstall_ask "$TARGET_DIR")"
-    read -r answer || true
-    if ! answer_is_yes "${answer:-y}"; then
-      msg cancelled
-      exit 0
-    fi
-  fi
-  msg uninstalling
-  rm -f "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}/$DESKTOP_ID.desktop"
-  rm -f "${STATE_ICON_DIR:-$DEFAULT_ICON_DIR}/$DESKTOP_ID.png"
-  rm -f "${STATE_BIN_DIR:-$DEFAULT_BIN_DIR}/$DESKTOP_ID"
-  rm -rf "$TARGET_DIR"
-  rm -f "$STATE_FILE"
-  rmdir "$STATE_DIR" 2>/dev/null || true
-  if command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database -q "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}" >/dev/null 2>&1 || true
-  fi
-  msg uninstalled
-  exit 0
-fi
-
-# ------------------------------- Installation -------------------------------
-
-if [ -n "$LANG_CHOICE" ]; then
-  if ! is_supported_lang "$LANG_CHOICE"; then
-    LANG_CHOICE="$(detect_lang)"
-    msg bad_lang
-  fi
-else
-  LANG_CHOICE="$(detect_lang)"
-  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-    echo "TurquoiseMind — $(msg title)"
-    echo "  1) Français (fr)     5) Português (pt)"
-    echo "  2) English (en)      6) Italiano (it)"
-    echo "  3) Türkçe (tr)       7) العربية (ar)"
-    echo "  4) Español (es)"
-    printf '%s' "$(msg lang_prompt)"
-    read -r choice || true
-    if [ -n "${choice:-}" ]; then
-      picked="$(lang_from_number "$choice" || true)"
-      if [ -n "$picked" ]; then
-        LANG_CHOICE="$picked"
-      fi
-    fi
-  fi
-fi
-
-if [ -z "$INSTALL_DIR" ]; then
-  INSTALL_DIR="$DEFAULT_DIR"
-  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-    printf '%s' "$(msg dir_prompt "$DEFAULT_DIR")"
-    read -r answer || true
-    if [ -n "${answer:-}" ]; then
-      INSTALL_DIR="$answer"
-    fi
-  fi
-fi
-case "$INSTALL_DIR" in
-  /*) ;;
-  *)
-    echo "Le dossier d'installation doit être un chemin absolu : $INSTALL_DIR" >&2
-    exit 2 ;;
-esac
-
-CREATE_DESKTOP=1
-if [ "$NO_DESKTOP" -eq 1 ]; then
-  CREATE_DESKTOP=0
-elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-  printf '%s' "$(msg desktop_prompt)"
-  read -r answer || true
-  if ! answer_is_yes "${answer:-}"; then
-    CREATE_DESKTOP=0
-  fi
-fi
-
-WORK="$(mktemp -d)"
-cleanup() { rm -rf "$WORK"; }
-trap cleanup EXIT
-
-msg installing
-extract_payload "$WORK"
-
-if [ ! -f "$WORK/$BIN_NAME" ]; then
-  echo "Archive invalide : binaire $BIN_NAME absent." >&2
-  exit 1
-fi
-
-mkdir -p "$INSTALL_DIR"
-cp -a "$WORK/." "$INSTALL_DIR/"
-chmod 755 "$INSTALL_DIR/$BIN_NAME"
-
-mkdir -p "$DEFAULT_BIN_DIR"
-ln -sf "$INSTALL_DIR/$BIN_NAME" "$DEFAULT_BIN_DIR/$DESKTOP_ID"
-
-if [ "$CREATE_DESKTOP" -eq 1 ]; then
+write_desktop_shortcut() {
+  local exec_path="$1"
   mkdir -p "$DEFAULT_APPS_DIR" "$DEFAULT_ICON_DIR"
-  cp "$INSTALL_DIR/icon.png" "$DEFAULT_ICON_DIR/$DESKTOP_ID.png"
+  cp "$WORK/icon.png" "$DEFAULT_ICON_DIR/$DESKTOP_ID.png"
   cat > "$DEFAULT_APPS_DIR/$DESKTOP_ID.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Version=1.0
 Name=$APP_NAME
 Comment=$(desktop_comment)
-Exec="$INSTALL_DIR/$BIN_NAME"
+Exec="$exec_path"
 Icon=$DESKTOP_ID
 Terminal=false
 Categories=Game;LogicGame;
@@ -425,35 +501,400 @@ EOF
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database -q "$DEFAULT_APPS_DIR" >/dev/null 2>&1 || true
   fi
-fi
+}
 
-# Mémorise l'installation pour la désinstallation (--uninstall).
-mkdir -p "$STATE_DIR"
-cat > "$STATE_FILE" <<EOF
-STATE_INSTALL_DIR='$INSTALL_DIR'
+save_state() {
+  local method="$1" dir="${2:-}"
+  mkdir -p "$STATE_DIR"
+  cat > "$STATE_FILE" <<EOF
+STATE_METHOD='$method'
+STATE_INSTALL_DIR='$dir'
 STATE_BIN_DIR='$DEFAULT_BIN_DIR'
 STATE_APPS_DIR='$DEFAULT_APPS_DIR'
 STATE_ICON_DIR='$DEFAULT_ICON_DIR'
 EOF
+}
 
-echo
-msg done
-echo "  $(msg path_label)    $INSTALL_DIR"
-echo "  $(msg launcher_label)  $DEFAULT_BIN_DIR/$DESKTOP_ID"
-if [ "$CREATE_DESKTOP" -eq 1 ]; then
-  echo "  $(msg desktop_label) $DEFAULT_APPS_DIR/$DESKTOP_ID.desktop"
-else
-  echo "  $(msg desktop_label) $(msg none)"
-fi
-echo
-msg run_hint
-echo "  $DEFAULT_BIN_DIR/$DESKTOP_ID"
-if [ "$IS_ROOT" -eq 0 ]; then
-  case ":$PATH:" in
-    *":$HOME/.local/bin:"*) ;;
-    *) echo; msg path_hint ;;
+print_summary() {
+  local dir="$1"
+  echo
+  msg done
+  if [ -n "$dir" ]; then
+    echo "  $(msg path_label)    $dir"
+  fi
+  echo "  $(msg launcher_label)  $DEFAULT_BIN_DIR/$DESKTOP_ID"
+  if [ "$CREATE_DESKTOP" -eq 1 ]; then
+    echo "  $(msg desktop_label) $DEFAULT_APPS_DIR/$DESKTOP_ID.desktop"
+  else
+    echo "  $(msg desktop_label) $(msg none)"
+  fi
+  echo
+  msg run_hint
+  echo "  $DEFAULT_BIN_DIR/$DESKTOP_ID"
+  if [ "$IS_ROOT" -eq 0 ]; then
+    case ":$PATH:" in
+      *":$HOME/.local/bin:"*) ;;
+      *) echo; msg path_hint ;;
+    esac
+  fi
+}
+
+ask_language() {
+  if [ -n "$LANG_CHOICE" ]; then
+    if ! is_supported_lang "$LANG_CHOICE"; then
+      LANG_CHOICE="$(detect_lang)"
+      msg bad_lang
+    fi
+    return 0
+  fi
+  LANG_CHOICE="$(detect_lang)"
+  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+    echo "TurquoiseMind — $(msg title)"
+    echo "  1) Français (fr)     5) Português (pt)"
+    echo "  2) English (en)      6) Italiano (it)"
+    echo "  3) Türkçe (tr)       7) العربية (ar)"
+    echo "  4) Español (es)"
+    printf '%s' "$(msg lang_prompt)"
+    local choice="" picked=""
+    read -r choice || true
+    if [ -n "${choice:-}" ]; then
+      picked="$(lang_from_number "$choice" || true)"
+      if [ -n "$picked" ]; then
+        LANG_CHOICE="$picked"
+      fi
+    fi
+  fi
+}
+
+require_root() {
+  if [ "$(id -u)" -eq 0 ]; then
+    SUDO=""
+    return 0
+  fi
+  if command -v sudo >/dev/null 2>&1; then
+    SUDO="sudo"
+    return 0
+  fi
+  msg need_root >&2
+  exit 1
+}
+
+# ------------------------------ Désinstallation ------------------------------
+
+if [ "$UNINSTALL" -eq 1 ]; then
+  LANG_CHOICE="${LANG_CHOICE:-$(detect_lang)}"
+  if [ -f "$STATE_FILE" ]; then
+    # shellcheck disable=SC1090
+    . "$STATE_FILE"
+  fi
+  if [ -z "${STATE_METHOD:-}" ]; then
+    msg not_installed
+    exit 1
+  fi
+  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+    printf '%s' "$(msg uninstall_ask)"
+    read -r answer || true
+    if ! answer_is_yes "${answer:-}"; then
+      msg cancelled
+      exit 0
+    fi
+  fi
+  msg uninstalling
+  case "$STATE_METHOD" in
+    deb)
+      require_root
+      if command -v apt-get >/dev/null 2>&1; then
+        $SUDO apt-get remove -y "$PKG_NAME"
+      else
+        $SUDO dpkg -r "$PKG_NAME"
+      fi
+      ;;
+    rpm)
+      require_root
+      if command -v dnf >/dev/null 2>&1; then
+        $SUDO dnf remove -y "$PKG_NAME"
+      elif command -v yum >/dev/null 2>&1; then
+        $SUDO yum remove -y "$PKG_NAME"
+      else
+        $SUDO rpm -e "$PKG_NAME"
+      fi
+      ;;
+    appimage|source)
+      rm -f "$DEFAULT_BIN_DIR/$DESKTOP_ID"
+      rm -f "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}/$DESKTOP_ID.desktop"
+      rm -f "${STATE_ICON_DIR:-$DEFAULT_ICON_DIR}/$DESKTOP_ID.png"
+      if [ -n "${STATE_INSTALL_DIR:-}" ]; then
+        if [ "$STATE_METHOD" = "appimage" ] && [ -f "$STATE_INSTALL_DIR" ]; then
+          # AppImage : STATE_INSTALL_DIR est le fichier lui-même.
+          rm -f "$STATE_INSTALL_DIR"
+          rmdir "$(dirname "$STATE_INSTALL_DIR")" 2>/dev/null || true
+        else
+          rm -rf "$STATE_INSTALL_DIR"
+        fi
+      fi
+      if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}" >/dev/null 2>&1 || true
+      fi
+      ;;
   esac
+  rm -f "$STATE_FILE"
+  rmdir "$STATE_DIR" 2>/dev/null || true
+  msg uninstalled
+  exit 0
 fi
+
+# ------------------------------- Installation -------------------------------
+
+ask_language
+
+echo "TurquoiseMind — $(msg title)"
+msg detect_family "$OS_ID"
+case "$FAMILY" in
+  debian) msg family_debian ;;
+  rpm)    msg family_rpm ;;
+  *)      msg family_other ;;
+esac
+
+# Les méthodes proposées dépendent de la famille de distribution et des
+# fichiers réellement présents dans l'archive.
+WORK="$(mktemp -d)"
+cleanup() { rm -rf "$WORK"; }
+trap cleanup EXIT
+extract_payload "$WORK"
+
+if [ ! -f "$WORK/icon.png" ]; then
+  echo "Archive invalide : icône absente." >&2
+  exit 1
+fi
+
+case "$FAMILY" in
+  debian) [ -f "$WORK/$DEB_FILE" ] && OPTIONS+=("deb") ;;
+  rpm)    [ -f "$WORK/$RPM_FILE" ] && OPTIONS+=("rpm") ;;
+esac
+[ -f "$WORK/$APPIMAGE_FILE" ] && OPTIONS+=("appimage")
+[ -f "$WORK/$SOURCE_FILE" ] && OPTIONS+=("source")
+
+if [ "${#OPTIONS[@]}" -eq 0 ]; then
+  echo "Aucun fichier installable dans l'archive." >&2
+  exit 1
+fi
+
+method_available() {
+  local m="$1" o
+  for o in "${OPTIONS[@]}"; do
+    [ "$o" = "$m" ] && return 0
+  done
+  return 1
+}
+
+if [ -n "$METHOD" ]; then
+  if ! method_available "$METHOD"; then
+    msg bad_method "$METHOD" >&2
+    exit 2
+  fi
+else
+  echo
+  msg method_prompt
+  i=1
+  for m in "${OPTIONS[@]}"; do
+    echo "  $i) $(msg "method_$m")"
+    i=$((i + 1))
+  done
+  METHOD="${OPTIONS[0]}"
+  if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+    printf '%s' "$(msg choice_prompt "1-${#OPTIONS[@]}")"
+    read -r choice || true
+    if [ -n "${choice:-}" ]; then
+      if [ "$choice" -ge 1 ] 2>/dev/null && [ "$choice" -le "${#OPTIONS[@]}" ]; then
+        METHOD="${OPTIONS[$((choice - 1))]}"
+      else
+        msg bad_choice
+      fi
+    fi
+  fi
+fi
+
+CREATE_DESKTOP=1
+[ "$NO_DESKTOP" -eq 1 ] && CREATE_DESKTOP=0
+
+ask_desktop_shortcut() {
+  if [ "$CREATE_DESKTOP" -eq 1 ] && [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+    printf '%s' "$(msg desktop_prompt)"
+    read -r answer || true
+    answer_is_yes "${answer:-}" || CREATE_DESKTOP=0
+  fi
+}
+
+case "$METHOD" in
+  deb)
+    require_root
+    msg pkg_installing
+    if command -v apt-get >/dev/null 2>&1; then
+      $SUDO apt-get install -y "$WORK/$DEB_FILE"
+    else
+      $SUDO dpkg -i "$WORK/$DEB_FILE" || $SUDO apt-get -f install -y
+    fi
+    save_state "deb"
+    echo
+    msg done
+    msg pkg_done
+    ;;
+
+  rpm)
+    require_root
+    msg pkg_installing
+    if command -v dnf >/dev/null 2>&1; then
+      $SUDO dnf install -y --nogpgcheck "$WORK/$RPM_FILE"
+    elif command -v yum >/dev/null 2>&1; then
+      $SUDO yum install -y --nogpgcheck "$WORK/$RPM_FILE"
+    else
+      $SUDO rpm -Uvh --replacepkgs "$WORK/$RPM_FILE"
+    fi
+    save_state "rpm"
+    echo
+    msg done
+    msg pkg_done
+    ;;
+
+  appimage)
+    DEST_DIR="$DEFAULT_APPIMAGE_DIR"
+    if [ -n "$INSTALL_DIR" ]; then
+      DEST_DIR="$INSTALL_DIR"
+    elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+      printf '%s' "$(msg dir_prompt "$DEFAULT_APPIMAGE_DIR")"
+      read -r answer || true
+      [ -n "${answer:-}" ] && DEST_DIR="$answer"
+    fi
+    case "$DEST_DIR" in
+      /*) ;;
+      *) echo "Le dossier doit être un chemin absolu : $DEST_DIR" >&2; exit 2 ;;
+    esac
+    ask_desktop_shortcut
+    msg installing
+    AP_IMAGE="$DEST_DIR/$APP_NAME.AppImage"
+    mkdir -p "$DEST_DIR"
+    cp "$WORK/$APPIMAGE_FILE" "$AP_IMAGE"
+    chmod 755 "$AP_IMAGE"
+    mkdir -p "$DEFAULT_BIN_DIR"
+    ln -sf "$AP_IMAGE" "$DEFAULT_BIN_DIR/$DESKTOP_ID"
+    if [ "$CREATE_DESKTOP" -eq 1 ]; then
+      write_desktop_shortcut "$AP_IMAGE"
+    fi
+    save_state "appimage" "$AP_IMAGE"
+    print_summary "$AP_IMAGE"
+    ;;
+
+  source)
+    DEST_DIR="$DEFAULT_SOURCE_DIR"
+    if [ -n "$INSTALL_DIR" ]; then
+      DEST_DIR="$INSTALL_DIR"
+    elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+      printf '%s' "$(msg dir_prompt "$DEFAULT_SOURCE_DIR")"
+      read -r answer || true
+      [ -n "${answer:-}" ] && DEST_DIR="$answer"
+    fi
+    case "$DEST_DIR" in
+      /*) ;;
+      *) echo "Le dossier doit être un chemin absolu : $DEST_DIR" >&2; exit 2 ;;
+    esac
+    ask_desktop_shortcut
+
+    # Outils nécessaires à la compilation Flutter Linux.
+    MISSING=()
+    for tool in clang cmake ninja pkg-config git; do
+      command -v "$tool" >/dev/null 2>&1 || MISSING+=("$tool")
+    done
+    if ! pkg-config --exists gtk+-3.0 2>/dev/null; then
+      MISSING+=("gtk+-3.0 (libgtk-3-dev / gtk3-devel)")
+    fi
+    if [ "${#MISSING[@]}" -gt 0 ]; then
+      msg tools_missing "${MISSING[*]}" >&2
+      msg tools_hint >&2
+      echo "  Debian/Ubuntu : sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev git xz-utils" >&2
+      echo "  Fedora/RHEL   : sudo dnf install -y clang cmake ninja-build pkgconf-pkg-config gtk3-devel git xz" >&2
+      exit 1
+    fi
+
+    FLUTTER_BIN=""
+    if command -v flutter >/dev/null 2>&1; then
+      FLUTTER_BIN="$(command -v flutter)"
+    elif [ -x "$FLUTTER_CACHE/flutter/bin/flutter" ]; then
+      FLUTTER_BIN="$FLUTTER_CACHE/flutter/bin/flutter"
+    fi
+
+    if [ -z "$FLUTTER_BIN" ]; then
+      DO_DOWNLOAD=1
+      if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+        printf '%s' "$(msg flutter_prompt "$FLUTTER_VERSION")"
+        read -r answer || true
+        answer_is_yes "${answer:-}" || DO_DOWNLOAD=0
+      fi
+      if [ "$DO_DOWNLOAD" -eq 0 ]; then
+        msg cancelled
+        exit 0
+      fi
+      if command -v curl >/dev/null 2>&1; then
+        FETCH="curl -fsSL -o"
+      elif command -v wget >/dev/null 2>&1; then
+        FETCH="wget -q -O"
+      else
+        msg download_tool_missing >&2
+        exit 1
+      fi
+      if ! command -v xz >/dev/null 2>&1 && ! tar --help 2>/dev/null | grep -q xz; then
+        msg tools_missing "xz" >&2
+        exit 1
+      fi
+      msg flutter_downloading
+      mkdir -p "$FLUTTER_CACHE"
+      FLUTTER_ARCHIVE="$FLUTTER_CACHE/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+      FLUTTER_URL="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+      if ! $FETCH "$FLUTTER_ARCHIVE" "$FLUTTER_URL" \
+        || ! tar -xJf "$FLUTTER_ARCHIVE" -C "$FLUTTER_CACHE"; then
+        rm -f "$FLUTTER_ARCHIVE"
+        msg flutter_failed >&2
+        exit 1
+      fi
+      rm -f "$FLUTTER_ARCHIVE"
+      FLUTTER_BIN="$FLUTTER_CACHE/flutter/bin/flutter"
+    fi
+
+    case "$(uname -m)" in
+      x86_64|amd64)     FLUTTER_ARCH="x64" ;;
+      aarch64|arm64)    FLUTTER_ARCH="arm64" ;;
+      *) echo "Architecture non prise en charge : $(uname -m)" >&2; exit 1 ;;
+    esac
+
+    BUILD_ROOT="$CACHE_ROOT/build"
+    SRC_DIR="$BUILD_ROOT/TurquoiseMind-$VERSION"
+    msg installing
+    rm -rf "$SRC_DIR"
+    mkdir -p "$BUILD_ROOT"
+    tar -xzf "$WORK/$SOURCE_FILE" -C "$BUILD_ROOT"
+    msg source_building
+    if ! (cd "$SRC_DIR" && "$FLUTTER_BIN" pub get && "$FLUTTER_BIN" build linux --release); then
+      msg source_build_failed >&2
+      exit 1
+    fi
+    BUNDLE_DIR="$SRC_DIR/build/linux/$FLUTTER_ARCH/release/bundle"
+    if [ ! -x "$BUNDLE_DIR/$BIN_NAME" ]; then
+      msg source_build_failed >&2
+      exit 1
+    fi
+
+    mkdir -p "$DEST_DIR"
+    cp -a "$BUNDLE_DIR/." "$DEST_DIR/"
+    chmod 755 "$DEST_DIR/$BIN_NAME"
+    mkdir -p "$DEFAULT_BIN_DIR"
+    ln -sf "$DEST_DIR/$BIN_NAME" "$DEFAULT_BIN_DIR/$DESKTOP_ID"
+    if [ "$CREATE_DESKTOP" -eq 1 ]; then
+      write_desktop_shortcut "$DEST_DIR/$BIN_NAME"
+    fi
+    rm -rf "$SRC_DIR"
+    save_state "source" "$DEST_DIR"
+    print_summary "$DEST_DIR"
+    ;;
+esac
 exit 0
 
 __TURQUOISEMIND_PAYLOAD_BELOW__
