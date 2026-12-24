@@ -62,7 +62,7 @@ Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et
 
 ### Personnalisation et accessibilité
 
-- **4 thèmes visuels** : Turquoise (défaut), Sombre, Noir AMOLED, Personnalisé (palette générée depuis une couleur de base, sauvegardée en JSON).
+- **11 thèmes visuels** : Turquoise (défaut), Aigue-marine, Émeraude, Améthyste, Rubis, Saphir, Topaze, Onyx, Sombre, Noir AMOLED, Personnalisé (palette générée depuis une couleur de base, sauvegardée en JSON).
 - **7 langues** : français (défaut), anglais, turc, espagnol, portugais, italien et **arabe avec affichage de droite à gauche (RTL)**.
 - Interface adaptée au tactile (zones de 48 dp minimum) et à la souris/clavier.
 
@@ -146,7 +146,7 @@ Gestion d'état avec **Provider** (`ChangeNotifier`). Chaque grande fonction a s
 lib/
 ├── main.dart                     # point d'entrée, providers, MaterialApp (locale + RTL)
 ├── config/                       # managers (état + persistance)
-│   ├── theme/                    # ThemeManager, 4 thèmes, palette personnalisée
+│   ├── theme/                    # ThemeManager, 11 thèmes, palette personnalisée
 │   ├── localization/             # LocalizationManager (JSON → clés pointées, t())
 │   ├── watermark/                # phrases du filigrane (obligatoires + libres)
 │   ├── translation/              # TranslationManager (fournisseurs de traduction)
@@ -242,7 +242,7 @@ David HARPUTOGLU — kasparof57@gmail.com
 
 **TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave), **Crossword** (JSON-loaded grids, desktop keyboard + on-screen keyboard), **Sliding Puzzle** (Taquin, 3×3 and 4×4), **Memory** (6 or 8 pairs), **4 in a row** (Connect Four, vs computer or two players) and **Hangman** (6 attempts, 15 words per language), with **Mahjong** coming soon. Every game has a timer, pause, auto-save/resume and a score that counts toward the Rune Highscore when rune style is on.
 
-Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **16 unlockable rune themes** based on the "16 Great Turkic Empires", each with its flag. The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 4 visual themes.
+Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **16 unlockable rune themes** based on the "16 Great Turkic Empires", each with its flag. The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 11 visual themes (Turquoise, Aquamarine, Emerald, Amethyst, Ruby, Sapphire, Topaz, Onyx, Dark, Black AMOLED, Custom).
 
 Everything runs offline and locally — no account, no trackers, no ads. An optional online translation feature (disabled by default, bring-your-own API key) is the only feature that sends text to a third party.
 

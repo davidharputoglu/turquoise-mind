@@ -1,14 +1,6 @@
 enum AppThemeType {
-  turquoise, dark, amoled, custom;
-
-  String get label {
-    switch (this) {
-      case AppThemeType.turquoise: return 'Turquoise';
-      case AppThemeType.dark: return 'Sombre';
-      case AppThemeType.amoled: return 'Noir AMOLED';
-      case AppThemeType.custom: return 'Personnalisé';
-    }
-  }
+  turquoise, aquamarine, emerald, amethyst, ruby, sapphire, topaz, onyx,
+  dark, amoled, custom;
 
   String get translationKey => 'theme.$name';
   String get storageKey => name;

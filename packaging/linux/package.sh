@@ -3,7 +3,7 @@
 #
 # Usage :
 #   packaging/linux/package.sh --arch <x64|arm64> --version <x.y.z> \
-#       --bundle <build/linux/<arch>/release/bundle> --out <dist>
+#       --bundle <build/linux/<arch>/release/bundle> --out <dist> [--with-source]
 #
 # Produit dans --out :
 #   TurquoiseMind-<v>-linux-<arch>.deb
@@ -15,8 +15,7 @@
 # L'installateur universel .sh est assemblé par packaging/linux/make-installer.sh
 # à partir des paquets x64 et arm64.
 #
-# Outils requis : dpkg-deb, rpmbuild, curl, tar, gzip, git et les outils Flutter
-# Linux (clang, cmake, ninja, GTK 3) pour le build en amont.
+# Outils requis : dpkg-deb, rpmbuild, curl, tar, gzip, git.
 
 set -euo pipefail
 
@@ -24,12 +23,11 @@ ARCH=""
 VERSION=""
 BUNDLE=""
 OUT=""
-FLUTTER_VERSION="${FLUTTER_VERSION:-3.50.4}"
 WITH_SOURCE=0
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 usage() {
-  echo "Usage : $0 --arch <x64|arm64> --version <x.y.z> --bundle <dossier> --out <dist> [--flutter-version <v>] [--with-source]"
+  echo "Usage : $0 --arch <x64|arm64> --version <x.y.z> --bundle <dossier> --out <dist> [--with-source]"
 }
 
 while [ $# -gt 0 ]; do
@@ -38,7 +36,6 @@ while [ $# -gt 0 ]; do
     --version)         VERSION="${2:-}"; shift 2 ;;
     --bundle)          BUNDLE="${2:-}"; shift 2 ;;
     --out)             OUT="${2:-}"; shift 2 ;;
-    --flutter-version) FLUTTER_VERSION="${2:-}"; shift 2 ;;
     --with-source)     WITH_SOURCE=1; shift ;;
     -h|--help)         usage; exit 0 ;;
     *) echo "Option inconnue : $1" >&2; usage >&2; exit 2 ;;
@@ -252,29 +249,12 @@ cp -a "$BUNDLE/." "$APPDIR/"
 chmod 755 "$APPDIR/$BIN_NAME"
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
-HERE="$(dirname "$(readlink -f "$0")")"
+HERE="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
 exec "$HERE/turquoise_mind" "$@"
 EOF
 chmod 755 "$APPDIR/AppRun"
 cp "$ICON" "$APPDIR/$PKG_NAME.png"
-cat > "$APPDIR/$PKG_NAME.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=$APP_NAME
-Comment=Jeu de puzzle aux couleurs de l'héritage turcique
-Comment[en]=Puzzle game inspired by Turkic heritage
-Comment[tr]=Türk mirasından esinlenen bulmaca oyunu
-Comment[es]=Juego de ingenio inspirado en la herencia túrquica
-Comment[pt]=Jogo de raciocínio inspirado na herança turcomana
-Comment[it]=Gioco di logica ispirato all'eredità turcica
-Comment[ar]=لعبة ألغاز مستوحاة من التراث التركي
-Exec=$BIN_NAME
-Icon=$PKG_NAME
-Terminal=false
-Categories=Game;LogicGame;
-StartupNotify=true
-EOF
+write_desktop_file "$APPDIR/$PKG_NAME.desktop" "$BIN_NAME"
 ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" \
   --no-appstream \
   --runtime-file "$RUNTIME" \
@@ -283,14 +263,11 @@ chmod +x "$OUT/$BASE_NAME.AppImage"
 
 # ------------------------------ Archive du code source ------------------------------
 
-echo "==> Archive du code source"
-SOURCE_DIR="$WORK/source"
-mkdir -p "$SOURCE_DIR"
-SOURCE_NAME="$APP_NAME-$VERSION-source.tar.gz"
-git -C "$REPO_ROOT" archive --format=tar.gz \
-  --prefix="$APP_NAME-$VERSION/" -o "$SOURCE_DIR/$SOURCE_NAME" HEAD
 if [ "$WITH_SOURCE" -eq 1 ]; then
-  cp "$SOURCE_DIR/$SOURCE_NAME" "$OUT/$SOURCE_NAME"
+  echo "==> Archive du code source"
+  SOURCE_NAME="$APP_NAME-$VERSION-source.tar.gz"
+  git -C "$REPO_ROOT" archive --format=tar.gz \
+    --prefix="$APP_NAME-$VERSION/" -o "$OUT/$SOURCE_NAME" HEAD
 fi
 
 echo

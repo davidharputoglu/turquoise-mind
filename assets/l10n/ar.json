@@ -27,6 +27,13 @@
  "theme": {
   "active_label": "السمة النشطة: {name}",
   "turquoise": "فيروزي",
+  "aquamarine": "أكوامارين",
+  "emerald": "زمرد",
+  "amethyst": "جمشت",
+  "ruby": "ياقوت",
+  "sapphire": "ياقوت أزرق",
+  "topaz": "توباز",
+  "onyx": "عقيق أسود",
   "dark": "داكن",
   "amoled": "أسود AMOLED",
   "custom": "مخصص",

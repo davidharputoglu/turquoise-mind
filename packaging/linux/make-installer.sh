@@ -5,9 +5,6 @@
 # dans un seul fichier auto-extractible :
 #   TurquoiseMind-<v>-linux-installer.sh
 #
-# Le script détecte l'architecture de la machine, la distribution et les
-# bibliothèques système, puis propose .deb / .rpm / AppImage / code source.
-#
 # Usage :
 #   packaging/linux/make-installer.sh --version <x.y.z> \
 #       --x64 <dist-x64> --arm64 <dist-arm64> --source <source.tar.gz> \
@@ -58,37 +55,31 @@ done
 echo "==> Installateur Linux universel (x86_64 + ARM 64)"
 
 WORK="$(mktemp -d)"
-cleanup() { rm -rf "$WORK"; }
-trap cleanup EXIT
+trap 'rm -rf "$WORK"' EXIT
 
 PAYLOAD="$WORK/payload"
 mkdir -p "$PAYLOAD/x64" "$PAYLOAD/arm64" "$PAYLOAD/source"
 
-chercher() {
-  local dir="$1" nom="$2" obligatoire="$3" fichier
-  fichier="$dir/$nom"
-  if [ -f "$fichier" ]; then
-    return 0
-  fi
-  if [ "$obligatoire" = "1" ]; then
-    echo "Fichier manquant : $fichier" >&2
+copy_required() {
+  if [ ! -f "$1" ]; then
+    echo "Fichier manquant : $1" >&2
     exit 1
   fi
-  return 1
+  cp "$1" "$2/"
 }
 
 for arch in x64 arm64; do
-  if [ "$arch" = "x64" ]; then dir="$X64_DIR"; else dir="$ARM64_DIR"; fi
+  dir="$X64_DIR"
+  [ "$arch" = "arm64" ] && dir="$ARM64_DIR"
   base="$APP_NAME-$VERSION-linux-$arch"
-  chercher "$dir" "$base.deb" 1
-  cp "$dir/$base.deb" "$PAYLOAD/$arch/"
-  if chercher "$dir" "$base.rpm" 1; then
-    cp "$dir/$base.rpm" "$PAYLOAD/$arch/"
+  dest="$PAYLOAD/$arch"
+  copy_required "$dir/$base.deb" "$dest"
+  if [ -f "$dir/$base.rpm" ]; then
+    cp "$dir/$base.rpm" "$dest/"
   else
     echo "AVERTISSEMENT : pas de .rpm pour $arch, il ne sera pas proposé." >&2
   fi
-  chercher "$dir" "$base.AppImage" 1
-  cp "$dir/$base.AppImage" "$PAYLOAD/$arch/"
+  copy_required "$dir/$base.AppImage" "$dest"
 done
 
 cp "$SOURCE_TGZ" "$PAYLOAD/source/$APP_NAME-$VERSION-source.tar.gz"

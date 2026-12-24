@@ -27,6 +27,13 @@
  "theme": {
   "active_label": "Aktif tema: {name}",
   "turquoise": "Turkuaz",
+  "aquamarine": "Akuamarin",
+  "emerald": "Zümrüt",
+  "amethyst": "Ametist",
+  "ruby": "Yakut",
+  "sapphire": "Safir",
+  "topaz": "Topaz",
+  "onyx": "Oniks",
   "dark": "Koyu",
   "amoled": "Siyah AMOLED",
   "custom": "Özel",

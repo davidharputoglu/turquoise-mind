@@ -41,7 +41,10 @@ usage() {
   cat <<'EOF'
 TurquoiseMind — installateur Linux
 
-Usage : TurquoiseMind-<version>-linux-installer.sh [options]\n\n  Un seul fichier pour x86_64 et ARM 64 (aarch64) et pour toutes les\n  distributions Linux (Debian, Red Hat, autres).
+Usage : TurquoiseMind-<version>-linux-installer.sh [options]
+
+  Un seul fichier pour x86_64 et ARM 64 (aarch64) et pour toutes les
+  distributions Linux (Debian, Red Hat, autres).
 
   --method <nom>    Méthode d'installation sans passer par le menu :
                     deb, rpm, appimage ou source.
@@ -71,8 +74,10 @@ done
 # ------------------------------ Langue ------------------------------------
 
 detect_lang() {
-  case "${LANG:-}${LC_ALL:-}${LC_MESSAGES:-}" in
+  local loc="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
+  case "$loc" in
     tr*) echo tr ;;
+    en*) echo en ;;
     es*) echo es ;;
     pt*) echo pt ;;
     it*) echo it ;;
@@ -462,7 +467,7 @@ detect_family() {
   case "$tokens" in
     *" debian "*|*" ubuntu "*|*" raspbian "*|*" linuxmint "*|*" pop "*|*" elementary "*|*" zorin "*|*" kali "*)
       echo debian ;;
-    *" rhel "*|*" redhat "*|*" fedora "*|*" centos "*|*" rocky "*|*" almalinux "*|*" ol "*|*" suse "*|*" opensuse "*|*" mageia "*)
+    *" rhel "*|*" redhat "*|*" fedora "*|*" centos "*|*" rocky "*|*" almalinux "*|*" ol "*|*" suse "*|*" opensuse"*|*" amzn "*|*" sles "*|*" sled "*|*" mageia "*)
       echo rpm ;;
     *)
       echo other ;;
@@ -579,7 +584,6 @@ ask_language() {
   fi
   LANG_CHOICE="$(detect_lang)"
   if [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-    echo "TurquoiseMind — $(msg title)"
     echo "  1) Français (fr)     5) Português (pt)"
     echo "  2) English (en)      6) Italiano (it)"
     echo "  3) Türkçe (tr)       7) العربية (ar)"
@@ -660,10 +664,10 @@ print_libs_hint() {
       case "$id:$ver" in
         ubuntu:2[4-9]*|ubuntu:[3-9][0-9]*|debian:1[3-9]*|debian:[2-9][0-9]*) gtk_pkg="libgtk-3-0t64" ;;
       esac
-      echo "  Debian/Ubuntu : sudo apt-get install -y $gtk_pkg libgl1 libegl1 libx11-6 libwayland-client0 libwayland-egl1" >&2
+      echo "  Debian/Ubuntu : sudo apt-get install -y $gtk_pkg libstdc++6 libgl1 libegl1 libx11-6 libwayland-client0 libwayland-egl1" >&2
       ;;
     rpm)
-      echo "  Fedora/RHEL   : sudo dnf install -y gtk3 mesa-libGL mesa-libEGL libX11 libwayland-client libwayland-egl" >&2
+      echo "  Fedora/RHEL   : sudo dnf install -y gtk3 libstdc++ mesa-libGL mesa-libEGL libX11 libwayland-client libwayland-egl" >&2
       ;;
     *)
       echo "  Autres        : gtk3, Mesa (OpenGL/EGL), libX11, libwayland-client, libwayland-egl" >&2
@@ -746,7 +750,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
       fi
       ;;
     appimage|source)
-      rm -f "$DEFAULT_BIN_DIR/$DESKTOP_ID"
+      rm -f "${STATE_BIN_DIR:-$DEFAULT_BIN_DIR}/$DESKTOP_ID"
       rm -f "${STATE_APPS_DIR:-$DEFAULT_APPS_DIR}/$DESKTOP_ID.desktop"
       rm -f "${STATE_ICON_DIR:-$DEFAULT_ICON_DIR}/$DESKTOP_ID.png"
       if [ -n "${STATE_INSTALL_DIR:-}" ]; then
@@ -793,6 +797,7 @@ if [ ! -f "$WORK/icon.png" ]; then
   exit 1
 fi
 
+OPTIONS=()
 case "$FAMILY" in
   debian) [ -f "$WORK/$ARCH/$DEB_FILE" ] && OPTIONS+=("deb") ;;
   rpm)    [ -f "$WORK/$ARCH/$RPM_FILE" ] && OPTIONS+=("rpm") ;;
@@ -961,29 +966,39 @@ case "$METHOD" in
         msg cancelled
         exit 0
       fi
-      if command -v curl >/dev/null 2>&1; then
-        FETCH="curl -fsSL -o"
-      elif command -v wget >/dev/null 2>&1; then
-        FETCH="wget -q -O"
-      else
-        msg download_tool_missing >&2
-        exit 1
-      fi
-      if ! command -v xz >/dev/null 2>&1 && ! tar --help 2>/dev/null | grep -q xz; then
-        msg tools_missing "xz" >&2
-        exit 1
-      fi
       msg flutter_downloading
       mkdir -p "$FLUTTER_CACHE"
-      FLUTTER_ARCHIVE="$FLUTTER_CACHE/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-      FLUTTER_URL="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-      if ! $FETCH "$FLUTTER_ARCHIVE" "$FLUTTER_URL" \
-        || ! tar -xJf "$FLUTTER_ARCHIVE" -C "$FLUTTER_CACHE"; then
+      rm -rf "$FLUTTER_CACHE/flutter"
+      if [ "$ARCH" = "arm64" ]; then
+        # Pas d'archive Linux ARM 64 : Flutter s'installe depuis Git.
+        if ! git clone --depth 1 --branch "$FLUTTER_VERSION" \
+          https://github.com/flutter/flutter.git "$FLUTTER_CACHE/flutter"; then
+          msg flutter_failed >&2
+          exit 1
+        fi
+      else
+        if command -v curl >/dev/null 2>&1; then
+          FETCH="curl -fsSL -o"
+        elif command -v wget >/dev/null 2>&1; then
+          FETCH="wget -q -O"
+        else
+          msg download_tool_missing >&2
+          exit 1
+        fi
+        if ! command -v xz >/dev/null 2>&1 && ! tar --help 2>/dev/null | grep -q xz; then
+          msg tools_missing "xz" >&2
+          exit 1
+        fi
+        FLUTTER_ARCHIVE="$FLUTTER_CACHE/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+        FLUTTER_URL="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+        if ! $FETCH "$FLUTTER_ARCHIVE" "$FLUTTER_URL" \
+          || ! tar -xJf "$FLUTTER_ARCHIVE" -C "$FLUTTER_CACHE"; then
+          rm -f "$FLUTTER_ARCHIVE"
+          msg flutter_failed >&2
+          exit 1
+        fi
         rm -f "$FLUTTER_ARCHIVE"
-        msg flutter_failed >&2
-        exit 1
       fi
-      rm -f "$FLUTTER_ARCHIVE"
       FLUTTER_BIN="$FLUTTER_CACHE/flutter/bin/flutter"
     fi
 

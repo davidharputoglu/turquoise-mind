@@ -27,6 +27,13 @@
  "theme": {
   "active_label": "Tema attivo: {name}",
   "turquoise": "Turchese",
+  "aquamarine": "Acquamarina",
+  "emerald": "Smeraldo",
+  "amethyst": "Ametista",
+  "ruby": "Rubino",
+  "sapphire": "Zaffiro",
+  "topaz": "Topazio",
+  "onyx": "Onice",
   "dark": "Scuro",
   "amoled": "Nero AMOLED",
   "custom": "Personalizzato",
