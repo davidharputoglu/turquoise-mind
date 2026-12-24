@@ -1,10 +1,26 @@
+<details><summary>Directory Metadata (for smart change detection)</summary>
+
+```json
+{
+  "doc_type": "directory_index",
+  "directory_path": "_docs/android",
+  "directory_hash": "77d7493cccf40e77c070aba4a6f1a9ba0bd10cb0d881813a810d42b7986b559b",
+  "file_count": 1,
+  "file_hashes": {
+    "settings.gradle.kts": "671718fc0e0f1692"
+  }
+}
+```
+
+</details>
+
 [Documentation Home](../README.md) > [android](./README.md) > **android**
 
 ---
 
 # 📁 android
 
-> **Purpose:** Holds the Android application module, its Gradle configuration, and related build-level settings used to configure keystore and module artifacts for the Android build.
+> **Purpose:** Houses the Android Gradle configuration and module definitions for the project, coordinating plugin management and inclusion of the Flutter-integrated Android application module.
 > 
 
 ![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
@@ -14,6 +30,7 @@
 
 - [Overview](#overview)
 - [Subdirectories](#subdirectories)
+- [All Files](#all-files)
 - [Dependencies](#dependencies)
 - [Architecture Notes](#architecture-notes)
 
@@ -21,14 +38,14 @@
 
 ## Overview
 
-The android directory contains the root-level Gradle configuration and properties that govern how the Android application module is built, plus subdirectories that contain the actual application module and Gradle wrapper/configuration. At the root there are build and settings scripts (.gitignore, build.gradle.kts, gradle.properties, settings.gradle.kts) which provide project-level Gradle configuration and properties used during the build. These root files work together to configure the Android Gradle environment and supply global properties that the module-level scripts consume.
+The android directory contains the Gradle settings and configuration that define how the Android portion of the project is assembled and integrated with Flutter. At the root, settings.gradle.kts configures Gradle plugin management and declares included projects for an Android project that integrates Flutter. Additional root-level Gradle configuration files (build.gradle.kts, gradle.properties) and a .gitignore are present at the root but are not documented in detail here; they provide project-level build and property configurations referenced by the settings and module build scripts.
 
-The app/ subdirectory is the Android application module and contains a module-level Kotlin Gradle build script (build.gradle.kts) and the organized source root; that module-level build script is specifically declared to define module-level artifacts used for handling keystore configuration. The gradle/ subdirectory (present at the root) contains Gradle-related wrapper or tooling files. Together, the root-level Gradle scripts, gradle/ tooling, and the app/ module compose the Android build area: root files configure the overall project and properties, the gradle/ folder holds Gradle tooling, and app/ provides the module-specific build rules (including keystore handling) and source layout used by the rest of the system.
+The app/ subdirectory holds the Android application module: its module-level Kotlin Gradle build script defines artifacts related to keystore configuration for signing and packaging the app, and the directory also serves as the organized source root for the Android application code. Together, the root-level settings.gradle.kts and the app module build script coordinate plugin resolution, project inclusion, and keystore-related artifacts so the Android build can be produced and integrated with the Flutter components of the larger system.
 
 
 ### File Organization
 
-Root-level Gradle files and properties live at the android/ root to provide project-wide configuration. The app/ subdirectory holds the Android application module and its module-level build.gradle.kts; gradle/ contains Gradle tooling. This separation keeps project-wide settings, tooling, and module sources organized in a conventional Android Gradle layout.
+The directory groups project-level Gradle configuration at the root (settings.gradle.kts, build.gradle.kts, gradle.properties, .gitignore, gradle/) and places the Android application module under app/. The app/ subdirectory contains the module-level build script and source root, separating module-specific artifacts (keystore configuration) from multi-module/plugin management at the root.
 
 ## 📂 Subdirectories
 
@@ -36,44 +53,42 @@ This directory contains the following subdirectories:
 
 ### [📁 app](./app/README.md)
 
-**Purpose:** Holds the Android application module configuration and source root, including the module-level Kotlin Gradle build script that declares keystore-related artifacts.
+**Purpose:** Contains the Android application module: its module-level build script declares keystore-related artifacts and the organized source root for the app.
 
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ---
+## 📂 All Files
 
-### [📁 gradle](./gradle/README.md)
+| File | Type |
+| --- | --- |
+| [settings.gradle.kts](./settings.gradle.kts.md) | 📄 KTS |
 
-**Purpose:** Contains Gradle wrapper and tooling files (project-level Gradle tooling and wrappers).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
 ## Dependencies
 
 ### External Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `Gradle tooling` | Gradle tools and wrappers (stored under gradle/) are used to execute builds configured by the root and module-level build scripts. |
+| `Flutter integration` | settings.gradle.kts configures project inclusion for an Android project that integrates Flutter; Flutter components are referenced at the Gradle settings level to enable Android–Flutter integration. |
 
 ### Internal Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `app module` | The app/ subdirectory is the Android application module that depends on root-level Gradle configuration and gradle.properties values. |
+| `app module` | The app/ subdirectory is the Android application module referenced by the root Gradle settings and contains module-level build configuration for keystore artifacts. |
 
 ## Architecture Notes
 
-- Project follows a conventional Gradle multi-module layout separating project-wide configuration at the root from module-specific configuration in app/.
-- Keystore and signing configuration is declared at the module level (app/build.gradle.kts) while sensitive or common values are maintained in gradle.properties for injection at build time.
+- Project-level plugin management and module inclusion are centralized in settings.gradle.kts to control Gradle resolution and the set of included modules.
+- Module-specific concerns such as keystore and signing artifacts are kept in the app/ module's build script to isolate signing configuration from global project settings.
 
 ---
 
 ## Navigation
 
 **↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [app](./app/README.md) • [gradle](./gradle/README.md)
+**🔗 Related:** [app](./app/README.md)
 
 ---
 

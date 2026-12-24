@@ -2,7 +2,7 @@
 
 Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
 
-![Files Documented: 34](https://img.shields.io/badge/Files_Documented-34-blue) ![Coverage: 34%](https://img.shields.io/badge/Coverage-34%-orange) ![Last Updated: 2026-12-24](https://img.shields.io/badge/Last_Updated-2026--12--24-gray)
+![Files Documented: 70](https://img.shields.io/badge/Files_Documented-70-blue) ![Coverage: 71%](https://img.shields.io/badge/Coverage-71%-yellow) ![Last Updated: 2026-12-24](https://img.shields.io/badge/Last_Updated-2026--12--24-gray)
 
 ## 🔗 Quick Links
 
@@ -22,18 +22,19 @@ Jeu de puzzle multiplateforme (Flutter) : Sudoku, Mots Croisés, runes turciques
 ## 📑 Documentation Sections
 
 ### [android](./android/README.md)
-Holds the Android application module, its Gradle configuration, and related build-level settings used to configure keystore and module artifacts for the Android build.
+Houses the Android Gradle configuration and module definitions for the project, coordinating plugin management and inclusion of the Flutter-integrated Android application module.
 
 
-The android directory contains the root-level Gradle configuration and properties that govern how the Android application module is built, plus subdirectories that contain the actual application module and Gradle wrapper/configuration.
+The android directory contains the Gradle settings and configuration that define how the Android portion of the project is assembled and integrated with Flutter.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ### [lib](./lib/README.md)
 Holds the application's core Dart source code including the Flutter app entry point, Superwall SDK integration, shared models, services, and reusable widgets used by the app.
 
-
 The lib directory contains the runtime source for the application.
 
-![Files: 2](https://img.shields.io/badge/Files-2-blue)
+![Files: 18](https://img.shields.io/badge/Files-18-blue)
 
 ### [linux](./linux/README.md)
 Contains the Linux-specific desktop support for the TurquoiseMind Flutter application, including the GTK/GApplication-based runner entrypoint and related build artifacts.
@@ -45,8 +46,9 @@ This directory provides the platform-specific pieces required to build and run t
 ### [packaging](./packaging/README.md)
 Contains packaging and installer tooling used to build distributable installers for TurquoiseMind across supported platforms, with a Linux-focused subdirectory providing scripts for multi-architecture installers.
 
-
 This directory holds the packaging and installer-related artifacts for the TurquoiseMind project.
+
+![Files: 3](https://img.shields.io/badge/Files-3-blue)
 
 ### [test](./test/README.md)
 Holds automated Dart widget and unit tests that validate the behavior of multiple game controllers (Taquin, Memory, Connect4, Hangman) used by the application.
@@ -65,16 +67,17 @@ This directory contains the primary web-facing resources for the TurquoiseMind a
 ### [windows](./windows/README.md)
 Holds Windows-targeted native code, build configuration, and platform-specific runner and plugin registration sources used when building the application for Windows.
 
-
 The windows directory contains platform-specific assets and native source that enable building and running the application on Windows.
+
+![Files: 2](https://img.shields.io/badge/Files-2-blue)
 
 ---
 
 ## 📊 Documentation Statistics
 
-- **Files Documented**: 34
+- **Files Documented**: 70
 - **Directories**: 37
-- **Coverage**: 34%
+- **Coverage**: 71%
 - **Eligible Source Files**: 99
 - **Last Updated**: 2026-12-24
 
