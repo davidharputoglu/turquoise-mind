@@ -4,10 +4,10 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/lib",
-  "directory_hash": "0b54b662d08ff5e325a752e02199a48153c5cd17d82f64d6334a52329e4a0be4",
+  "directory_hash": "0b4e02582203901956a84dd4ddbd767430a38749f310d7c56188721ec7312e5c",
   "file_count": 2,
   "file_hashes": {
-    "main.dart": "9236f75726f1bea8",
+    "main.dart": "0c1f56ef6bb6cba0",
     "superwall_setup.dart": "f409169708ccdeb6"
   }
 }
@@ -21,7 +21,7 @@
 
 # 📁 lib
 
-> **Purpose:** Contains the application's core Flutter entry point, UI root widget, platform SDK integrations, domain models, shared widgets, and organized feature/support code used by the app.
+> **Purpose:** Holds the application's core Dart source code including the Flutter app entry point, Superwall SDK integration, shared models, services, and reusable widgets used by the app.
 > 
 
 ![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
@@ -39,14 +39,14 @@
 
 ## Overview
 
-At the root level this directory provides the primary application entry and global UI composition: main.dart defines the Flutter app entry point and the root widget composing global state and the UI shell, while superwall_setup.dart integrates the Superwall paywall SDK and exposes a simple upgrade button widget that opens a configured Superwall placement. These root files bootstrap the application and surface a concrete integration with an external paywall SDK.
+The lib directory contains the runtime source for the application. At the root level it provides main.dart, which contains the application's entry point and root Flutter widget, and superwall_setup.dart, which integrates the Superwall paywall SDK and exposes a simple upgrade button widget that opens a configured Superwall placement. These root files bootstrap the app and surface the paywall integration to the UI.
 
-Beneath the root, the directory is organized into subdirectories that group models, shared widgets, services, screens, and configuration. The models/ subdirectory holds domain model definitions and enumerations (for example game mode enums) used across the app; widgets/ centralizes shared UI helpers and reusable widgets to keep presentation consistent; services/, screens/, and config/ are described as holders for service implementations, screen-level UI code, and configuration controllers respectively. There is also an undocumented utils subdirectory present at this level. Together, the root files and these subdirectories form the application core: entry and integration points at the root plus focused modules for business models, reusable UI, service logic, screens, and configuration that the app's features import and use.
+Beneath the root there are focused subdirectories that organize domain models (models/), runtime services (services/), and shared UI helpers/widgets (widgets/). The models directory holds domain model definitions and enumerations used across the application (for example game-mode enums). The services directory groups runtime services and utility containers such as update management and game-related utilities. The widgets directory centralizes shared UI helpers and reusable components used by game screens. Additional configuration-level controllers live under config/ and screen-level UI implementations under screens/ (both present but currently contain no documented files), and there is an undocumented utils/ subdirectory present at this level. Together, these components provide the app structure: root entry and SDK glue at lib/, domain types in models/, cross-cutting runtime behaviors in services/, and shared presentation in widgets/, enabling cohesive app composition and reuse.
 
 
 ### File Organization
 
-Root files provide app entry and platform SDK integration; subdirectories group related concerns (models, widgets, services, screens, config) so feature code and shared utilities are separated. This keeps the entry point and third-party SDK setup at the top level while domain models and reusable UI live in their own folders.
+Root-level files provide app entry and integration points (main.dart and superwall_setup.dart). Domain models, runtime services, and reusable UI widgets are organized into dedicated subdirectories (models/, services/, widgets/) to separate concerns and enable easy imports across the app. Configuration controllers and screens are placed in their own directories (config/, screens/) even when empty, indicating intended feature areas. A utils/ directory exists for miscellaneous helpers but is not documented here.
 
 ## 📂 Subdirectories
 
@@ -60,27 +60,19 @@ This directory contains the following subdirectories:
 
 ---
 
-### [📁 widgets](./widgets/README.md)
+### [📁 services](./services/README.md)
 
-**Purpose:** Holds shared UI helpers and reusable widgets used by the game's screens, centralizing common presentation components.
+**Purpose:** Collection of runtime services used by the application, including update management and game-related utility containers.
 
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ---
 
-### [📁 services](./services/README.md)
+### [📁 widgets](./widgets/README.md)
 
-**Purpose:** Holds service implementations and service-related utilities used by the application, plus language-specific game resources for games like Hangman.
+**Purpose:** Holds shared UI helpers and reusable widgets used by the game's screens, centralizing common presentation components.
 
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-
-### [📁 screens](./screens/README.md)
-
-**Purpose:** Holds screen-level Flutter UI implementations and reusable screen components that provide the app's game and navigation user interfaces.
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ---
 
@@ -92,9 +84,17 @@ This directory contains the following subdirectories:
 
 ---
 
+### [📁 screens](./screens/README.md)
+
+**Purpose:** Holds the app's screen-level UI implementations and reusable screen components that provide entry points and full-screen experiences for games and core app screens.
+
+![Files: 0](https://img.shields.io/badge/Files-0-blue)
+
+---
+
 ### [📁 utils](./utils/README.md)
 
-**Purpose:** 
+**Purpose:** Undocumented utilities and helper code (present but not documented in detail in the provided context).
 
 ![Files: 0](https://img.shields.io/badge/Files-0-blue)
 
@@ -112,21 +112,26 @@ This directory contains the following subdirectories:
 
 | Dependency | Usage |
 | --- | --- |
-| `Superwall SDK` | Integrated via superwall_setup.dart to provide a paywall placement and upgrade button widget for in-app purchases or subscriptions. |
-| `Flutter framework` | Used by main.dart and all UI code to build the application entry point and widgets. |
+| `Flutter` | Used by main.dart as the framework for the app and widgets; the root widget and UI components rely on Flutter. |
+| `Superwall SDK` | Integrated in superwall_setup.dart to provide paywall placement functionality and an upgrade flow exposed to the app. |
+
+### Internal Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| [models/services/widgets subpackages](../models/services/widgets subpackages.md) | Internal code in this directory imports and uses types, services, and widgets from these subdirectories to compose the app's behavior and UI. |
 
 ## Architecture Notes
 
-- Entry point and third-party SDK integration are kept at the root to make app bootstrapping and platform integrations easy to locate.
-- Domain models and shared UI components are separated into models/ and widgets/ to encourage reuse and keep screen-level code focused on composition.
-- Services, screens, and config are grouped into their own folders (even when empty) to provide clear places for feature and infrastructure code as the project grows.
+- Root-level files are reserved for app bootstrap and third-party SDK integration (entry point and paywall setup) while domain, service, and UI helper code live in dedicated subdirectories to minimize coupling.
+- Presence of empty config/ and screens/ directories indicates a feature-oriented placement for controllers and full-screen UI, suggesting that new feature code should be placed in the corresponding directory to maintain organization.
 
 ---
 
 ## Navigation
 
 **↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [models](./models/README.md) • [widgets](./widgets/README.md) • [services](./services/README.md) • [screens](./screens/README.md) • [config](./config/README.md)
+**🔗 Related:** [models](./models/README.md) • [services](./services/README.md) • [widgets](./widgets/README.md) • [config](./config/README.md) • [screens](./screens/README.md)
 
 ---
 
