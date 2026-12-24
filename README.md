@@ -3,7 +3,7 @@
 # 🧩 TurquoiseMind
 
 **Un jeu de puzzle multiplateforme aux couleurs de l'héritage turcique.**
-Sudoku, Mots Croisés, runes Göktürk, drapeaux des 16 grands empires turcs — en 7 langues.
+Sudoku, Mots Croisés, runes Göktürk, drapeaux des 16 grands empires turcs et de la Turquie — en 7 langues.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.41.6-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.11-0175C2?logo=dart&logoColor=white)
@@ -57,7 +57,7 @@ Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et
 
 - **Runes turciques anciennes** (bloc Unicode *Old Turkic*, police *Noto Sans Old Turkic*) utilisées en décor.
 - **Filigrane runique** configurable : le texte saisi est translittéré en runes et affiché en arrière-plan. Certains mots sont obligatoires et non supprimables.
-- **16 thèmes de runes** basés sur les « 16 grands empires turcs », chacun avec son **drapeau**, à débloquer en jouant (nombre de parties ou score atteint) — des Huns jusqu'aux Ottomans, thème ultime.
+- **17 thèmes de runes** : les 16 thèmes basés sur les « 16 grands empires turcs », chacun avec son **drapeau**, à débloquer en jouant (nombre de parties ou score atteint) — des Huns jusqu'aux Ottomans, thème ultime — plus le thème **Turquie** (drapeau turc, toujours débloqué).
 - **Highscore runique** local, tous jeux confondus (parties jouées en « style runique »).
 
 ### Personnalisation et accessibilité
@@ -242,7 +242,7 @@ David HARPUTOGLU — kasparof57@gmail.com
 
 **TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave), **Crossword** (JSON-loaded grids, desktop keyboard + on-screen keyboard), **Sliding Puzzle** (Taquin, 3×3 and 4×4), **Memory** (6 or 8 pairs), **4 in a row** (Connect Four, vs computer or two players) and **Hangman** (6 attempts, 15 words per language), with **Mahjong** coming soon. Every game has a timer, pause, auto-save/resume and a score that counts toward the Rune Highscore when rune style is on.
 
-Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **16 unlockable rune themes** based on the "16 Great Turkic Empires", each with its flag. The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 11 visual themes (Turquoise, Aquamarine, Emerald, Amethyst, Ruby, Sapphire, Topaz, Onyx, Dark, Black AMOLED, Custom).
+Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **17 rune themes**: the 16 themes based on the "16 Great Turkic Empires", each with its flag and unlockable by playing, plus the **Turkey** theme (Turkish flag, always unlocked). The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 11 visual themes (Turquoise, Aquamarine, Emerald, Amethyst, Ruby, Sapphire, Topaz, Onyx, Dark, Black AMOLED, Custom).
 
 Everything runs offline and locally — no account, no trackers, no ads. An optional online translation feature (disabled by default, bring-your-own API key) is the only feature that sends text to a third party.
 

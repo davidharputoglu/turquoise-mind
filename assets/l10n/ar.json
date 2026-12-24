@@ -119,6 +119,7 @@
   "unlock_by_completions": "أنهِ {count} مباريات رونية",
   "unlock_by_score": "حقق {score} نقطة بالرونية",
   "theme_ottoman": "عثماني",
+  "theme_turkey": "تركيا",
   "highscore_title": "أعلى النتائج الرونية",
   "highscore_subtitle": "أفضل النتائج بالنمط التركي — جميع الألعاب",
   "highscore_empty": "لم تُكتمل أي مباراة رونية بعد.",

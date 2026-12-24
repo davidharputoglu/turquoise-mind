@@ -119,6 +119,7 @@
   "unlock_by_completions": "{count} run oyunu bitir",
   "unlock_by_score": "Runlarla {score} puan kazan",
   "theme_ottoman": "Osmanlı",
+  "theme_turkey": "Türkiye",
   "highscore_title": "Run Highscore",
   "highscore_subtitle": "Türk stilinde en iyi skorlar — tüm oyunlar",
   "highscore_empty": "Henüz hiç run oyunu tamamlanmadı.",

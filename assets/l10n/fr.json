@@ -119,6 +119,7 @@
   "unlock_by_completions": "Finir {count} parties en runes",
   "unlock_by_score": "Atteindre {score} points en runes",
   "theme_ottoman": "Ottoman",
+  "theme_turkey": "Turquie",
   "highscore_title": "Highscore Runique",
   "highscore_subtitle": "Meilleurs scores en style turcique — tous jeux confondus",
   "highscore_empty": "Aucune partie runique terminée pour l'instant.",
