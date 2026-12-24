@@ -4,10 +4,10 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/android/app",
-  "directory_hash": "715dda1bc2b7181a3c1c8722990343cf951b96105e9ed066614fb1c417b8d188",
+  "directory_hash": "0d8b02406a4a3559a1945e96bb35a1fb47776133a55b5a1a0b6c624537bfddc1",
   "file_count": 1,
   "file_hashes": {
-    "build.gradle.kts": "4434da60e320fcc3"
+    "build.gradle.kts": "38d6eeaaf9d32bdb"
   }
 }
 ```
@@ -20,7 +20,7 @@
 
 # 📁 app
 
-> **Purpose:** Contains the Android application module configuration and source layout for the Flutter project's Android app, including the module-level Gradle build script and the Java/Kotlin source tree.
+> **Purpose:** Holds the Android application module configuration and its source root, including the module-level Gradle build script that declares keystore-related artifacts.
 > 
 
 ![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
@@ -38,14 +38,14 @@
 
 ## Overview
 
-This directory holds the Android application module for a Flutter project. At the root level there is a module-level Gradle Kotlin DSL build script (build.gradle.kts) which defines how the Android app module is built, its plugins, dependencies, and Android-specific build configuration. That file is the primary entry point for configuring compilation, packaging, and integration with the rest of the Flutter project.
+The android/app directory contains the module-level build configuration and the organized source root for the Android application. At the root is a Kotlin Gradle build script (build.gradle.kts) whose declared purpose is to define module-level artifacts used for handling keystore configuration for the Android project. This file is the primary place to view and change how keystore properties and related build-time artifacts are configured for this app module.
 
-The src subdirectory contains the actual application source (Java/Kotlin, resources, manifests) and is where the app implementation lives; it works together with the root build.gradle.kts which instructs Gradle how to compile and package the sources under src. Together, the build script and the src tree define the complete Android application module that is invoked by higher-level Flutter tooling to produce Android APKs/AABs for the larger project.
+Under this directory the src/ subdirectory is the module source root and contains the application's runtime code, resources, and AndroidManifest.xml organized into main and build-variant subdirectories. Together, the build.gradle.kts at the root and the src/ source tree define how the module is built and what runtime components (code, resources, manifests) are packaged into the final application artifact. The build script controls keystore-related build configuration while src/ provides the implementation and resource assets used by the app at runtime.
 
 
 ### File Organization
 
-The root contains module-level configuration (build.gradle.kts) while implementation code and resources are placed under the src subdirectory. This separation keeps build configuration distinct from source artifacts and follows standard Android module conventions.
+A top-level build script (build.gradle.kts) manages module build configuration (notably keystore configuration), while the src/ subdirectory is the hierarchical source root that contains main and variant-specific code, resources, and manifests. This separation keeps build configuration distinct from runtime source files.
 
 ## 📂 Subdirectories
 
@@ -53,7 +53,7 @@ This directory contains the following subdirectories:
 
 ### [📁 src](./src/README.md)
 
-**Purpose:** Contains the Android application source code, resources, and AndroidManifest for this module.
+**Purpose:** Contains the Android module's primary application sources, runtime resources, and manifests organized into main and build-variant subdirectories to define app components and resources.
 
 ![Files: 0](https://img.shields.io/badge/Files-0-blue)
 
@@ -70,13 +70,11 @@ This directory contains the following subdirectories:
 
 | Dependency | Usage |
 | --- | --- |
-| `Gradle / Gradle Kotlin DSL` | build.gradle.kts is written with the Gradle Kotlin DSL and is executed by Gradle tooling to configure module builds. |
-| `Flutter Android integration` | This module is the Android application module of a Flutter project; Flutter tooling will interact with this module during Android build and packaging steps. |
+| `Gradle Kotlin DSL` | Used by build.gradle.kts as the scripting language and configuration mechanism for module-level build and keystore declarations. |
 
 ## Architecture Notes
 
-- Build configuration is separated from source code: build.gradle.kts at the module root controls compilation of artifacts under src.
-- Following standard Android module layout allows Flutter tooling and Android Gradle to operate without custom layout changes in this directory.
+- Build configuration (keystore and module artifacts) is kept at the module root in a Kotlin Gradle build script while application code and resources are organized under src/ to separate build-time concerns from runtime assets.
 
 ---
 

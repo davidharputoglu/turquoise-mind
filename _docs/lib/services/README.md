@@ -1,33 +1,51 @@
+<details><summary>Directory Metadata (for smart change detection)</summary>
+
+```json
+{
+  "doc_type": "directory_index",
+  "directory_path": "_docs/lib/services",
+  "directory_hash": "cbd766123e3d85cb9e1b0e08fd42f205658ff2aa62e8f05eed02671ceb06d8eb",
+  "file_count": 1,
+  "file_hashes": {
+    "app_update_service.dart": "1c438da22f817d66"
+  }
+}
+```
+
+</details>
+
 [Documentation Home](../../README.md) > [lib](../README.md) > [services](./README.md) > **services**
 
 ---
 
 # 📁 services
 
-> **Purpose:** Holds service implementations and service-related utilities used by the application, plus language-specific game resources for games like Hangman.
+> **Purpose:** Collection of runtime services used by the application, including update management and game-related utility containers.
 > 
 
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
+![Organization: Feature Based](https://img.shields.io/badge/Organization-Feature_Based-blue)
 
 ## 📑 Table of Contents
 
 
 - [Overview](#overview)
 - [Subdirectories](#subdirectories)
+- [All Files](#all-files)
+- [Dependencies](#dependencies)
 - [Architecture Notes](#architecture-notes)
 
 ---
 
 ## Overview
 
-The services directory groups code that implements application services and service-adjacent utilities. At the root level this directory contains a number of service implementation files and utility modules (file names include azure_translation_service.dart, custom_translation_service.dart, deepl_translation_service.dart, deepseek_translation_service.dart, gemini_translation_service.dart, google_translation_service.dart, local_storage_service.dart, mistral_translation_service.dart, old_turkic_transliterator.dart, qwen_translation_service.dart, yandex_translation_service.dart). Details describing the exact behavior of those individual root-level files are not provided here; they are present to be used by higher-level application code as service providers or utilities.
+The lib/services directory groups service implementations and utility containers that provide runtime functionality for the application. At the root level this directory includes service implementations such as app_update_service.dart, which implements an AppUpdateService responsible for automatic update checks and installations for the TurquoiseMind application. Other service files and helper utilities are present at the root (listed elsewhere) but are not documented in detail here.
 
-This directory also contains subdirectories that group domain-specific resources and tools for mini-games and puzzles. The documented subdirectory is hangman/, which provides a language-keyed utility container of Hangman game words and alphabets used by the Hangman game service: it exposes a Dart file (hangman_words.dart) mapping languages to word lists and alphabet definitions. Other subdirectories exist (for example crossword and sudoku) but are not documented here. Together, the root-level service modules and these subdirectories supply runtime services, storage helpers, transliteration utilities, and localized game resources that other parts of the application consume.
+This directory also contains focused subdirectories that provide language-keyed utilities for specific features. For example, the hangman/ subdirectory exposes hangman_words.dart which defines a mapping from languages to word lists and alphabets used by a Hangman game service. Together, the root-level services (like the update service) and the feature-specific utility subdirectories (like hangman) form a collection of backend helpers and domain-specific resources that other parts of the application import and use at runtime. The structure keeps cross-cutting runtime services at the root while grouping game-specific resources into their own folders to make discovery and maintenance straightforward.
 
 
 ### File Organization
 
-Files are arranged with service implementations and utilities at the repository root of this directory, and feature- or domain-specific resources grouped into subdirectories (for example hangman/). This keeps language-specific or game-specific assets isolated from generic service implementations.
+Root-level files implement general-purpose services (e.g., app update management). Feature-specific resources and language utilities are placed in subdirectories such as hangman/ to keep domain data separate from service implementations.
 
 ## 📂 Subdirectories
 
@@ -35,15 +53,29 @@ This directory contains the following subdirectories:
 
 ### [📁 hangman](./hangman/README.md)
 
-**Purpose:** Provides language-keyed word lists and alphabet definitions used by a Hangman game implementation (exposes hangman_words.dart).
+**Purpose:** Provide a language-keyed utility container of Hangman game words and alphabets used by the Hangman game service.
 
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ---
+## 📂 All Files
+
+| File | Type |
+| --- | --- |
+| [app_update_service.dart](./app_update_service.dart.md) | 📄 DART |
+
+## Dependencies
+
+### Internal Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| `application codebase` | Services here are imported by application modules that require update management or game utilities. |
+
 ## Architecture Notes
 
-- Domain-specific static resources (like Hangman word lists) are placed in subdirectories to keep them separate from service implementations.
-- Multiple translation-related service files coexist at the root level; these likely represent alternative implementations or providers and should expose a consistent interface to consumers.
+- Root-level services provide runtime capabilities while domain-specific data/resources are grouped into dedicated subdirectories to separate concerns.
+- AppUpdateService is implemented as a reusable service that other parts of the app can call to check for and apply updates.
 
 ---
 

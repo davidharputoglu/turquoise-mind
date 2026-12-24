@@ -4,10 +4,10 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/lib/screens/settings",
-  "directory_hash": "9336b732e859f49b3a9691658bc954819401b213070911d3e4d1ae0cd193df11",
+  "directory_hash": "c75e1264dcf5c02d63fb7bbbe66e768c0f5f5d0e758d31fd21abf1552d5c2934",
   "file_count": 1,
   "file_hashes": {
-    "settings_screen.dart": "ff768eccee149add"
+    "settings_screen.dart": "eba2dd2a7378a305"
   }
 }
 ```
@@ -20,7 +20,7 @@
 
 # 📁 settings
 
-> **Purpose:** Contains the user-facing settings screen implementation used to present and manage the application's configurable preferences.
+> **Purpose:** Contains the app's settings screen implementation: a StatefulWidget that presents and manages the comprehensive settings UI for the application.
 > 
 
 ![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
@@ -30,20 +30,21 @@
 
 - [Overview](#overview)
 - [All Files](#all-files)
+- [Dependencies](#dependencies)
 - [Architecture Notes](#architecture-notes)
 
 ---
 
 ## Overview
 
-This directory holds the code responsible for the application's settings user interface. At the root level it contains a single file that defines a SettingsScreen StatefulWidget; that widget is intended to present and manage user-configurable settings within the app. The file encapsulates the UI and interaction logic required to display settings options and respond to user changes.
+This directory contains the root-level implementation of the app's settings user interface. At present it includes a single Dart file, settings_screen.dart, which defines a SettingsScreen StatefulWidget responsible for rendering and managing the settings UI and its internal state. The file encapsulates the presentation and interaction logic for the settings experience used by the app.
 
-Within the larger codebase, this directory's SettingsScreen acts as the entry point for all user interactions related to application preferences. It is focused solely on the presentation and management of settings and is expected to be invoked by higher-level navigation or routing logic elsewhere in the app. Because this directory contains only the settings screen implementation, it is narrow in scope and interfaces with other parts of the system (such as state management or persistence layers) through the widget's inputs, callbacks, or external services referenced by the app (details of those integrations are handled outside this directory).
+Because there are no subdirectories, the directory follows a simple, focused layout: one file implements the entire screen component. This directory's responsibility is to provide the settings screen entry point that other parts of the app can navigate to. It plays the role of a feature-level UI component within the larger application, offering the place to add or modify settings-related UI elements and local state handling for user preferences.
 
 
 ### File Organization
 
-The directory contains a single root-level file. Files are organized flatly since there is only one component here—a self-contained SettingsScreen widget—so no subdirectories or layered organization are necessary.
+All code for the settings screen resides in a single file at the directory root. This flat organization keeps the screen's UI and state logic together for quick navigation and editing. If the screen grows, consider splitting into subcomponents (tiles, dialogs, controllers) in a hierarchical feature-based layout.
 
 ## 📂 All Files
 
@@ -51,10 +52,18 @@ The directory contains a single root-level file. Files are organized flatly sinc
 | --- | --- |
 | [settings_screen.dart](./settings_screen.dart.md) | 📄 DART |
 
+## Dependencies
+
+### External Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| `Flutter SDK (widgets/StatefulWidget)` | Provides the StatefulWidget base class and UI building primitives used by settings_screen.dart to implement the interactive settings UI. |
+
 ## Architecture Notes
 
-- This directory contains a single StatefulWidget that encapsulates presentation and interaction for user settings; separation of UI from persistence or global state is expected and should be implemented outside this file.
-- Because there is only one file, keep the widget focused and delegate complex business logic to services or providers elsewhere to preserve single-responsibility and testability.
+- The settings screen is implemented as a StatefulWidget, so UI presentation and local state for the screen are colocated in a single class.
+- Current flat layout is simple and works for a single-screen feature; if the settings UI expands, split into smaller presentational widgets and controllers to keep responsibilities clear.
 
 ---
 

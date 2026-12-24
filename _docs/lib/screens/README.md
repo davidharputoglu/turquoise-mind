@@ -4,7 +4,7 @@
 
 # 📁 screens
 
-> **Purpose:** Holds screen-level Flutter UI implementations and reusable screen components that provide the app's game and navigation user interfaces.
+> **Purpose:** Holds the app's screen-level UI implementations and reusable screen components that provide entry points and full-screen experiences for games and core app screens.
 > 
 
 ![Organization: Feature Based](https://img.shields.io/badge/Organization-Feature_Based-blue)
@@ -21,14 +21,14 @@
 
 ## Overview
 
-This directory groups the application's screen-level user interface code. At the root it exposes a set of feature-specific screen implementations (each placed in its own subdirectory) and a small set of reusable screen components (for example, a timed-game screen implementation under common/) that other game screens can reuse. Individual subdirectories contain the complete Flutter screen for a feature: e.g., the Connect 4 game screen, Memory game screen, Taquin (sliding puzzle) screen, Hangman screen, the main menu screen, and a Settings screen for user preferences.
+This directory contains the screen-level UI code for the application: reusable screen components and individual feature screens that present and manage full-screen game experiences and primary app navigation. At the repository root level there are dedicated subdirectories for each major screen or game (for example: common, connect4, hangman, main_menu, memory, settings, taquin). Each documented subdirectory currently exposes a single Dart file that implements the screen UI and wires it to the feature-level controllers or state management described in that subdirectory's purpose.
 
-Each subdirectory is organized around a single screen or a small set of closely related screen widgets. The common/ subdirectory provides shared screen-level components such as a reusable timed-game screen implemented with Flutter and Provider that other game screens can compose. Together these subdirectories form the app's UI entry points for gameplay and navigation: main_menu provides the primary navigation entry, settings presents configurable preferences, and the game subdirectories implement the visual and interactive logic for individual games. This structure centralizes screen responsibilities so feature code, shared screen-level components, and navigation entry points are easy to find and maintain.
+The common subdirectory provides shared, reusable screen-level UI components (notably a timed-game screen implemented with Flutter and Provider) that other game screens can reuse to ensure consistent behavior for time-limited gameplay. The individual game subdirectories (connect4, hangman, memory, taquin) each contain the complete Flutter screen implementation that serves as the gameplay entry point and manages visual layout, interaction, and integration with controllers, localization, and theming where noted. The main_menu and settings subdirectories hold the app's primary navigation entry screen and the settings screen respectively. Collectively, this directory centralizes all full-screen UI implementations for the app so feature-level controllers and higher-level routing can import and present these screens consistently.
 
 
 ### File Organization
 
-Screens are organized by feature: each game or UI area lives in its own subdirectory (e.g., connect4/, memory/, taquin/, hangman/, main_menu/, settings/). Shared screen-level components are placed in common/. This keeps feature screens self-contained while enabling reuse of cross-cutting screen widgets from common/. Root-level files are minimal; most implementations live inside their feature folders.
+Screens are organized by feature: each feature (game or core app screen) has its own subdirectory containing the screen implementation. Shared screen-level components are placed in a common subdirectory so multiple features can reuse them (for example a reusable timed-game screen). This keeps feature screens focused on UI and composition while allowing shared behaviors to live in one place.
 
 ## 📂 Subdirectories
 
@@ -76,7 +76,7 @@ This directory contains the following subdirectories:
 
 ### [📁 settings](./settings/README.md)
 
-**Purpose:** Contains the user-facing settings screen implementation used to present and manage the application's configurable preferences.
+**Purpose:** Contains the app's settings screen implementation: a StatefulWidget that presents and manages the comprehensive settings UI for the application.
 
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
@@ -89,19 +89,57 @@ This directory contains the following subdirectories:
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
 ---
+
+### [📁 crossword](./crossword/README.md)
+
+**Purpose:** 
+
+![Files: 0](https://img.shields.io/badge/Files-0-blue)
+
+---
+
+### [📁 legal](./legal/README.md)
+
+**Purpose:** 
+
+![Files: 0](https://img.shields.io/badge/Files-0-blue)
+
+---
+
+### [📁 mahjong](./mahjong/README.md)
+
+**Purpose:** 
+
+![Files: 0](https://img.shields.io/badge/Files-0-blue)
+
+---
+
+### [📁 sudoku](./sudoku/README.md)
+
+**Purpose:** 
+
+![Files: 0](https://img.shields.io/badge/Files-0-blue)
+
+---
 ## Dependencies
 
 ### External Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `Flutter` | UI framework used by all screen implementations. |
-| `Provider` | State management used by shared screen components (notably the timed-game screen) and feature screens as described in the common/ overview. |
+| `Flutter` | All screen implementations are Flutter Widgets and rely on Flutter's UI framework. |
+| `Provider` | Used by the reusable timed-game screen (common) to manage and supply state to timed gameplay components. |
+
+### Internal Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| `feature controllers and localization modules` | Screens import and interact with feature-specific controllers and localization/theming code elsewhere in the app to drive game logic and display localized strings. |
 
 ## Architecture Notes
 
-- Feature-based organization: each screen or game lives in its own subdirectory to keep UI, assets, and screen-specific helpers colocated.
-- Shared screen-level components live in common/ to avoid duplication; the timed-game screen is an example of a reusable screen implementation that other games compose.
+- Screens are organized by feature to keep UI concerns localized and make it straightforward to add or remove screens without affecting other features.
+- Shared screen-level behaviors (timed gameplay) are extracted into common/ to avoid duplication and ensure consistent UX across timed games.
 
 ---
 
