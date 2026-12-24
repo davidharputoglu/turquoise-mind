@@ -1,121 +1,110 @@
-[Documentation Home](README.md)
+# 📚 turquoise-mind Documentation
 
----
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
 
-# 📁 _docs
+![Files Documented: 34](https://img.shields.io/badge/Files_Documented-34-blue) ![Coverage: 34%](https://img.shields.io/badge/Coverage-34%-orange) ![Last Updated: 2026-12-24](https://img.shields.io/badge/Last_Updated-2026--12--24-gray)
 
-> **Purpose:** Top-level project index describing the repository layout, key root-level artifacts, and how primary subdirectories (lib, test, web, platform folders) relate to the application and its build/test workflows.
-> 
+## 🔗 Quick Links
 
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
+[📂 android](./android/README.md) | [📂 lib](./lib/README.md) | [📂 linux](./linux/README.md)
+[📂 packaging](./packaging/README.md) | [📂 test](./test/README.md) | [📂 web](./web/README.md)
+[📂 windows](./windows/README.md)
 
-## 📑 Table of Contents
-
-
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [Dependencies](#dependencies)
-- [Architecture Notes](#architecture-notes)
 
 ---
 
 ## Overview
 
-This repository root holds project metadata and coordination files plus several platform and source subdirectories. At the root there are project-level files such as README.md, LICENSE, pubspec.yaml, pubspec.lock, .gitignore, analysis_options.yaml and other configuration and metadata that govern project licensing, package dependencies, linting, and editor tooling. These root files serve as the entry point for developers to learn about the project, install dependencies, and configure IDEs and CI.
+Jeu de puzzle multiplateforme (Flutter) : Sudoku, Mots Croisés, runes turciques
 
-Beneath the root, the repository is organized into focused subdirectories: lib/ contains the core application source including the Flutter app entry point and Superwall SDK integration; test/ holds automated Dart widget and unit tests that validate multiple game controllers; web/ contains the web entry point and static assets; platform-specific folders (android/, ios/, linux/, macos/, windows/) contain native platform build and runner sources; packaging/ contains installer and packaging scripts. Together these components provide the full application source, platform runners, assets, and test coverage required to build, run, and package the application across supported targets.
+**Languages and tools:** Android, C, C++, Dart, Flutter, Gradle, HTML, Kotlin, Shell, Swift
+
+## 📑 Documentation Sections
+
+### [android](./android/README.md)
+Holds the Android application module, its Gradle configuration, and related build-level settings used to configure keystore and module artifacts for the Android build.
 
 
-### File Organization
+The android directory contains the root-level Gradle configuration and properties that govern how the Android application module is built, plus subdirectories that contain the actual application module and Gradle wrapper/configuration.
 
-Top-level files provide repository metadata and configuration (license, package manifests, CI/editor config). Source code and runtime artifacts live in language- and purpose-specific subdirectories: lib/ for core Dart/Flutter source, web/ for web entry and assets, test/ for automated tests, and platform folders for OS-specific runners and packaging. This separation keeps runtime code, tests, static assets, and platform packaging concerns isolated and discoverable.
+### [lib](./lib/README.md)
+Holds the application's core Dart source code including the Flutter app entry point, Superwall SDK integration, shared models, services, and reusable widgets used by the app.
 
-## 📂 Subdirectories
 
-This directory contains the following subdirectories:
-
-### [📁 lib](./lib/README.md)
-
-**Purpose:** Holds the application's core Dart source code including the Flutter app entry point, Superwall SDK integration, shared models, services, and reusable widgets used by the app.
+The lib directory contains the runtime source for the application.
 
 ![Files: 2](https://img.shields.io/badge/Files-2-blue)
 
----
+### [linux](./linux/README.md)
+Contains the Linux-specific desktop support for the TurquoiseMind Flutter application, including the GTK/GApplication-based runner entrypoint and related build artifacts.
 
-### [📁 test](./test/README.md)
-
-**Purpose:** Holds automated Dart widget and unit tests that validate the behavior of multiple game controllers (Taquin, Memory, Connect4, Hangman) used by the application.
-
-![Files: 1](https://img.shields.io/badge/Files-1-blue)
-
----
-
-### [📁 web](./web/README.md)
-
-**Purpose:** Houses the web application entry point and static assets for the TurquoiseMind web frontend, including the main HTML entry and asset files.
+This directory provides the platform-specific pieces required to build and run the TurquoiseMind application on Linux desktops.
 
 ![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
----
+### [packaging](./packaging/README.md)
+Contains packaging and installer tooling used to build distributable installers for TurquoiseMind across supported platforms, with a Linux-focused subdirectory providing scripts for multi-architecture installers.
 
-### [📁 windows](./windows/README.md)
 
-**Purpose:** Holds Windows-targeted native code, build configuration, and platform-specific runner and plugin registration sources used when building the application for Windows.
+This directory holds the packaging and installer-related artifacts for the TurquoiseMind project.
 
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+### [test](./test/README.md)
+Holds automated Dart widget and unit tests that validate the behavior of multiple game controllers (Taquin, Memory, Connect4, Hangman) used by the application.
 
----
+This directory contains automated tests implemented in Dart that exercise the logic and UI behavior of multiple game controllers used in the project.
 
-### [📁 packaging](./packaging/README.md)
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
-**Purpose:** Contains packaging and installer tooling used to build distributable installers for TurquoiseMind across supported platforms, with a Linux-focused subdirectory providing scripts for multi-architecture installers.
+### [web](./web/README.md)
+Houses the web application entry point and static assets for the TurquoiseMind web frontend, including the main HTML entry and asset files.
 
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+This directory contains the primary web-facing resources for the TurquoiseMind application.
 
----
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
 
-### [📁 linux](./linux/README.md)
+### [windows](./windows/README.md)
+Holds Windows-targeted native code, build configuration, and platform-specific runner and plugin registration sources used when building the application for Windows.
 
-**Purpose:** Contains the Linux-specific desktop support for the TurquoiseMind Flutter application, including the GTK/GApplication-based runner entrypoint and related build artifacts.
 
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-
-### [📁 android](./android/README.md)
-
-**Purpose:** Holds the Android application module, its Gradle configuration, and related build-level settings used to configure keystore and module artifacts for the Android build.
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## Dependencies
-
-### External Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `pub packages (declared in pubspec.yaml)` | Third-party Dart/Flutter packages required by the app; actual package list lives in pubspec.yaml and is used to fetch dependencies. |
-
-### Internal Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| [lib/](../lib/.md) | Primary application source used by all build targets and the place where SDK integrations (Superwall) are implemented. |
-| [test/](../test/.md) | Contains test suites that validate application logic and are run during development and CI. |
-
-## Architecture Notes
-
-- Source, tests, platform runners, and packaging scripts are separated into dedicated directories to keep concerns isolated and to simplify platform-specific builds.
-- The lib/ directory functions as the single runtime source tree for the Flutter app and integrates external services (for example Superwall) per the project description.
+The windows directory contains platform-specific assets and native source that enable building and running the application on Windows.
 
 ---
 
-## Navigation
+## 📊 Documentation Statistics
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [lib](./lib/README.md) • [test](./test/README.md) • [web](./web/README.md) • [windows](./windows/README.md) • [packaging](./packaging/README.md)
+- **Files Documented**: 34
+- **Directories**: 37
+- **Coverage**: 34%
+- **Eligible Source Files**: 99
+- **Last Updated**: 2026-12-24
 
 ---
 
-*Generated by Woden Docbot*
+## 🧭 How to Navigate
+
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
+
+---
+
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for turquoise-mind*
