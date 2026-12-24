@@ -1,0 +1,36 @@
+name: turquoise_mind
+description: "TurquoiseMind - jeu de puzzle multiplateforme (Sudoku, Mots Croisés, Mahjong)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  shared_preferences: ^2.2.3
+  path_provider: ^2.1.4
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/flags/
+    - assets/l10n/
+    - assets/crossword_levels/
+
+  fonts:
+    - family: NotoSansOldTurkic
+      fonts:
+        - asset: assets/fonts/NotoSansOldTurkic-Regular.ttf

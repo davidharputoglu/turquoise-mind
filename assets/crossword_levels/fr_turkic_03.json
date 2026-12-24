@@ -1,0 +1,80 @@
+{
+  "id": "fr_turkic_03",
+  "languageCode": "fr",
+  "rows": 10,
+  "cols": 8,
+  "entries": [
+    {
+      "number": 1,
+      "answer": "MONGOL",
+      "clue": "Peuple ayant fondé la Horde d'Or",
+      "startRow": 0,
+      "startCol": 7,
+      "direction": "down"
+    },
+    {
+      "number": 2,
+      "answer": "ASIE",
+      "clue": "Continent d'origine des peuples turcs",
+      "startRow": 3,
+      "startCol": 0,
+      "direction": "down"
+    },
+    {
+      "number": 3,
+      "answer": "KHAN",
+      "clue": "Titre porté par les souverains turco-mongols",
+      "startRow": 3,
+      "startCol": 3,
+      "direction": "down"
+    },
+    {
+      "number": 4,
+      "answer": "RUNE",
+      "clue": "Ancien caractère d'écriture turcique",
+      "startRow": 3,
+      "startCol": 4,
+      "direction": "down"
+    },
+    {
+      "number": 5,
+      "answer": "LOUP",
+      "clue": "Animal sacré des Göktürks",
+      "startRow": 3,
+      "startCol": 6,
+      "direction": "down"
+    },
+    {
+      "number": 6,
+      "answer": "ISTANBUL",
+      "clue": "Ancienne capitale ottomane, à cheval sur deux continents",
+      "startRow": 5,
+      "startCol": 0,
+      "direction": "across"
+    },
+    {
+      "number": 7,
+      "answer": "SOIE",
+      "clue": "Route commerciale reliant l'Asie à l'Europe",
+      "startRow": 5,
+      "startCol": 1,
+      "direction": "down"
+    },
+    {
+      "number": 8,
+      "answer": "TURC",
+      "clue": "Langue et peuple d'Asie centrale",
+      "startRow": 5,
+      "startCol": 2,
+      "direction": "down"
+    },
+    {
+      "number": 9,
+      "answer": "BUMIN",
+      "clue": "Premier khagan de l'Empire Göktürk",
+      "startRow": 5,
+      "startCol": 5,
+      "direction": "down"
+    }
+  ]
+}

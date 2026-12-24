@@ -1,0 +1,40 @@
+{
+  "id": "fr_turkic_01",
+  "languageCode": "fr",
+  "rows": 6,
+  "cols": 8,
+  "entries": [
+    {
+      "number": 1,
+      "answer": "RUNE",
+      "clue": "Ancien caractère d'écriture turcique",
+      "startRow": 0,
+      "startCol": 7,
+      "direction": "down"
+    },
+    {
+      "number": 2,
+      "answer": "OTTOMAN",
+      "clue": "Empire turc qui a duré plus de 600 ans",
+      "startRow": 2,
+      "startCol": 1,
+      "direction": "across"
+    },
+    {
+      "number": 3,
+      "answer": "TURC",
+      "clue": "Langue et peuple d'Asie centrale",
+      "startRow": 2,
+      "startCol": 2,
+      "direction": "down"
+    },
+    {
+      "number": 4,
+      "answer": "ASIE",
+      "clue": "Continent d'origine des peuples turcs",
+      "startRow": 2,
+      "startCol": 6,
+      "direction": "down"
+    }
+  ]
+}

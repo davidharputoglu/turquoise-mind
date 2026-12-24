@@ -1,0 +1,22 @@
+{
+	"_comment": "Paramètres par défaut TurquoiseMind v0.1 — David HARPUTOGLU",
+	"display": {
+		"theme": "turquoise",
+		"brightness": 1.0
+	},
+	"localization": {
+		"language": "fr"
+	},
+	"audio": {
+		"sfx_enabled": true,
+		"sfx_volume": 0.8,
+		"music_enabled": true,
+		"music_volume": 0.5
+	},
+	"gameplay": {
+		"show_errors": true,
+		"auto_notes": false,
+		"highlight_peers": true,
+		"timer_visible": true
+	}
+}

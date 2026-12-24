@@ -1,0 +1,40 @@
+{
+  "id": "fr_turkic_02",
+  "languageCode": "fr",
+  "rows": 9,
+  "cols": 7,
+  "entries": [
+    {
+      "number": 1,
+      "answer": "LOUP",
+      "clue": "Animal sacré des Göktürks",
+      "startRow": 0,
+      "startCol": 3,
+      "direction": "down"
+    },
+    {
+      "number": 2,
+      "answer": "STEPPE",
+      "clue": "Vaste plaine d'Asie centrale, berceau des peuples turcs",
+      "startRow": 3,
+      "startCol": 0,
+      "direction": "across"
+    },
+    {
+      "number": 2,
+      "answer": "SOIE",
+      "clue": "Route commerciale reliant l'Asie à l'Europe",
+      "startRow": 3,
+      "startCol": 0,
+      "direction": "down"
+    },
+    {
+      "number": 3,
+      "answer": "EMPIRE",
+      "clue": "Grand État dirigé par un souverain",
+      "startRow": 3,
+      "startCol": 5,
+      "direction": "down"
+    }
+  ]
+}
