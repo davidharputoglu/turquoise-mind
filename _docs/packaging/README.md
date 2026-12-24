@@ -4,7 +4,7 @@
 
 # 📁 packaging
 
-> **Purpose:** Houses packaging and installer tooling for producing and installing TurquoiseMind application bundles on target platforms, with a Linux-specific subdirectory for POSIX shell-based packaging and installation scripts.
+> **Purpose:** Contains packaging and installer tooling used to build distributable installers for TurquoiseMind across supported platforms, with a Linux-focused subdirectory providing scripts for multi-architecture installers.
 > 
 
 ![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
@@ -21,14 +21,14 @@
 
 ## Overview
 
-This directory contains packaging and installer tooling for the TurquoiseMind Flutter application. There are no root-level files at this path; instead, packaging responsibilities are delegated to a dedicated linux/ subdirectory. The linux/ subdirectory contains POSIX-style Bash scripts that take a Flutter application bundle and produce distributable Linux formats and an installer script that performs installation on Linux targets (x86_64 and arm64). The root of this directory serves as the logical container for cross-platform packaging assets and platform-specific packaging implementations.
+This directory holds the packaging and installer-related artifacts for the TurquoiseMind project. At the top level there are no files in this snapshot; instead packaging functionality is organized into subdirectories. The primary provided subdirectory is linux/, which contains shell scripts and helper tooling to produce Linux distributables and a self-extracting universal installer that supports x86_64 and ARM64 and targets multiple distributions.
 
-Together, the components in packaging provide the link between a built Flutter application and platform-appropriate deliverables. The linux/ scripts implement the concrete steps to convert an application bundle into distributables (package.sh) and to install the packaged application on a Linux machine (installer.sh). Developers should treat this directory as the place to look for packaging flows and platform-specific packaging logic; additional platform folders (if present elsewhere in the repository) would follow the same pattern under packaging/ to keep packaging code organized by target platform.
+The linux/ subdirectory specifically houses scripts such as installer.sh (a single-file Linux installer that supports x86_64 and ARM64 and targets multiple distributions) and make-installer.sh (a build script that assembles the installer). Together these components enable building, packaging, and producing installable artifacts for Linux. In the larger system this packaging directory is responsible for taking built application artifacts and turning them into platform-specific installers that can be distributed to end users; the linux/ tooling implements the Linux portion of that responsibility and is the entrypoint for producing Linux installers.
 
 
 ### File Organization
 
-This directory uses a platform-based hierarchical structure: root packaging/ contains platform subdirectories (currently linux/). Platform subdirectories contain the actual packaging and installer scripts for that platform. There are no root-level files in this directory; all actionable scripts live inside the platform folders to keep per-platform tooling isolated.
+Packaging is organized by target platform in separate subdirectories. The root currently contains no files; platform-specific scripts and build helpers live under subdirectories (linux/). This keeps platform packaging isolated and focused so maintainers can work on one target's installer without affecting others.
 
 ## 📂 Subdirectories
 
@@ -36,29 +36,23 @@ This directory contains the following subdirectories:
 
 ### [📁 linux](./linux/README.md)
 
-**Purpose:** Contains POSIX-style Bash scripts used to install and package the TurquoiseMind Flutter application for Linux (x86_64 and arm64) targets.
+**Purpose:** Packaging and installer scripts for producing Linux distributables and a self-extracting universal installer for TurquoiseMind across x86_64 and ARM64.
 
-![Files: 2](https://img.shields.io/badge/Files-2-blue)
+![Files: 3](https://img.shields.io/badge/Files-3-blue)
 
 ---
 ## Dependencies
-
-### External Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `POSIX shell / Bash` | The scripts in linux/ are POSIX-style Bash scripts and therefore require a compatible shell environment on the host system. |
 
 ### Internal Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `flutter build artifacts` | linux/package.sh consumes a Flutter application bundle produced elsewhere in the repository's build workflow. |
+| `built application artifacts` | The packaging scripts in linux/ assemble and wrap the already-built TurquoiseMind application artifacts into installers. |
 
 ## Architecture Notes
 
-- Packaging logic is organized per-target platform inside subdirectories (platform-first organization) so platform-specific scripts and assumptions remain isolated.
-- Root packaging/ contains no executable artifacts; it acts as the container for platform implementation directories (currently only linux/).
+- Packaging is separated per target platform in subdirectories to isolate platform-specific installer logic.
+- Linux packaging implements a self-extracting installer approach that supports multiple CPU architectures (x86_64 and ARM64) and targets multiple distributions, suggesting scripts contain detection and multi-arch handling logic.
 
 ---
 
