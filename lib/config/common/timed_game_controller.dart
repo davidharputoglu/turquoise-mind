@@ -30,6 +30,11 @@ abstract class TimedGameController extends ChangeNotifier {
 
   String get gameId => gameType.name;
 
+  /// Vrai après [dispose]. À vérifier avant de notifier après un délai
+  /// (coup de l'ordinateur, retournement de cartes...).
+  @protected
+  bool get isDisposed => _isDisposed;
+
   /// Enregistre l'état courant de la partie (appelé par les sous-classes).
   @protected
   Future<void> persistState();
@@ -38,11 +43,6 @@ abstract class TimedGameController extends ChangeNotifier {
   /// sauvegarde est invalide ; [tryResume] l'efface alors.
   @protected
   Future<void> restoreState(Map<String, dynamic> saved);
-
-  /// Appelé après une reprise réussie (par exemple pour relancer le coup
-  /// de l'ordinateur au 4 en ligne).
-  @protected
-  void onResumed() {}
 
   /// Vérifie si une partie sauvegardée existe, sans la charger.
   Future<bool> hasSavedGame() async =>
@@ -56,11 +56,8 @@ abstract class TimedGameController extends ChangeNotifier {
     if (saved == null) return false;
     try {
       await restoreState(saved);
-      isPaused = false;
-      isCompleted = false;
       hasActiveGame = true;
       startTicker();
-      onResumed();
       notifyListeners();
       return true;
     } catch (_) {
@@ -91,6 +88,32 @@ abstract class TimedGameController extends ChangeNotifier {
       startTicker();
     }
     notifyListeners();
+  }
+
+  /// Prépare une nouvelle partie : minuteur et score remis à zéro,
+  /// sauvegarde initiale, puis notification de l'interface. À appeler à
+  /// la fin de `startNewGame`, une fois les données du jeu en place.
+  @protected
+  Future<void> beginGame({required bool runeMode}) async {
+    elapsedSeconds = 0;
+    finalScore = 0;
+    isPaused = false;
+    isCompleted = false;
+    runeModeEnabled = runeMode;
+    hasActiveGame = true;
+    startTicker();
+    await persistState();
+    notifyListeners();
+  }
+
+  /// Restaure les champs communs d'une sauvegarde (minuteur et style
+  /// runique). À appeler dans [restoreState] après les données du jeu.
+  @protected
+  void restoreCommon(Map<String, dynamic> saved) {
+    elapsedSeconds = saved['elapsedSeconds'] as int? ?? 0;
+    runeModeEnabled = saved['runeModeEnabled'] as bool? ?? false;
+    isPaused = false;
+    isCompleted = false;
   }
 
   @protected

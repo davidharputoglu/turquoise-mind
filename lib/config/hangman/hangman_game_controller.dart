@@ -34,26 +34,18 @@ class HangmanController extends TimedGameController {
       .toList();
 
   Future<void> startNewGame({bool runeMode = false}) async {
-    stopTicker();
     word = HangmanWords.randomWord(languageCode);
     guessed = {};
     wrongCount = 0;
-    elapsedSeconds = 0;
-    finalScore = 0;
-    isPaused = false;
-    isCompleted = false;
-    runeModeEnabled = runeMode;
-    hasActiveGame = true;
-    startTicker();
-    await persistState();
-    notifyListeners();
+    await beginGame(runeMode: runeMode);
   }
 
   /// Propose une lettre. Ignorée si la lettre a déjà été essayée, si la
   /// partie est en pause ou terminée.
   void guessLetter(String letter) {
-    if (!hasActiveGame || isPaused || isCompleted || word.isEmpty) return;
-    if (guessed.contains(letter)) return;
+    if (!hasActiveGame || isPaused || isCompleted || guessed.contains(letter)) {
+      return;
+    }
 
     guessed.add(letter);
     if (!word.contains(letter)) wrongCount++;
@@ -103,9 +95,6 @@ class HangmanController extends TimedGameController {
     word = savedWord;
     guessed = (saved['guessed'] as List? ?? const []).cast<String>().toSet();
     wrongCount = saved['wrongCount'] as int? ?? 0;
-    elapsedSeconds = saved['elapsedSeconds'] as int? ?? 0;
-    runeModeEnabled = saved['runeModeEnabled'] as bool? ?? false;
-    isPaused = false;
-    isCompleted = false;
+    restoreCommon(saved);
   }
 }

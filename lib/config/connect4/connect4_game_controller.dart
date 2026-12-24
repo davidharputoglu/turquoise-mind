@@ -22,21 +22,17 @@ class Connect4Controller extends TimedGameController {
   bool isDraw = false;
   int moveCount = 0;
 
-  bool _disposed = false;
+  /// Incrémenté à chaque nouvelle partie ou reprise : un coup de
+  /// l'ordinateur encore en attente pour l'ancienne partie est ignoré.
   int _sessionId = 0;
 
   int cellAt(int row, int col) => board[row * columnCount + col];
   bool isColumnFull(int col) => cellAt(0, col) != 0;
 
-  /// Nom du joueur à afficher n'est pas géré ici (voir l'écran) ; seul
-  /// l'identifiant numérique du joueur courant compte.
-  bool get isHumanTurn => !(vsAi && currentPlayer == 2);
-
   Future<void> startNewGame({
     required bool vsComputer,
     bool runeMode = false,
   }) async {
-    stopTicker();
     _sessionId++;
     board = List<int>.filled(columnCount * rowCount, 0);
     currentPlayer = 1;
@@ -44,15 +40,7 @@ class Connect4Controller extends TimedGameController {
     winner = null;
     isDraw = false;
     moveCount = 0;
-    elapsedSeconds = 0;
-    finalScore = 0;
-    isPaused = false;
-    isCompleted = false;
-    runeModeEnabled = runeMode;
-    hasActiveGame = true;
-    startTicker();
-    await persistState();
-    notifyListeners();
+    await beginGame(runeMode: runeMode);
   }
 
   /// Fait tomber un jeton dans la colonne [col] pour le joueur courant.
@@ -61,11 +49,8 @@ class Connect4Controller extends TimedGameController {
     if (vsAi && currentPlayer != 1) return;
     if (col < 0 || col >= columnCount || isColumnFull(col)) return;
 
-    final player = currentPlayer;
-    _applyMove(col, player);
-    if (!isCompleted && vsAi && currentPlayer == 2) {
-      _scheduleAiMove();
-    }
+    _applyMove(col, currentPlayer);
+    if (!isCompleted && _isAiTurn) _scheduleAiMove();
   }
 
   void _applyMove(int col, int player) {
@@ -138,11 +123,10 @@ class Connect4Controller extends TimedGameController {
   /// sinon joue au centre en priorité.
   int? _chooseAiColumn() {
     const centerFirst = [3, 2, 4, 1, 5, 0, 6];
-    for (final col in centerFirst) {
-      if (!isColumnFull(col) && _moveWins(col, 2)) return col;
-    }
-    for (final col in centerFirst) {
-      if (!isColumnFull(col) && _moveWins(col, 1)) return col;
+    for (final player in [2, 1]) {
+      for (final col in centerFirst) {
+        if (!isColumnFull(col) && _moveWins(col, player)) return col;
+      }
     }
     for (final col in centerFirst) {
       if (!isColumnFull(col)) return col;
@@ -162,7 +146,7 @@ class Connect4Controller extends TimedGameController {
   void _scheduleAiMove() {
     final session = _sessionId;
     Future<void>.delayed(aiDelay, () {
-      if (_disposed || session != _sessionId) return;
+      if (isDisposed || session != _sessionId) return;
       if (!hasActiveGame || isPaused || isCompleted) return;
       if (!vsAi || currentPlayer != 2) return;
       final col = _chooseAiColumn();
@@ -171,19 +155,21 @@ class Connect4Controller extends TimedGameController {
   }
 
   @override
+  Future<bool> tryResume() async {
+    final resumed = await super.tryResume();
+    if (resumed && _isAiTurn) _scheduleAiMove();
+    return resumed;
+  }
+
+  @override
   void togglePause() {
     super.togglePause();
-    if (!isPaused && !isCompleted && hasActiveGame && vsAi && currentPlayer == 2) {
+    if (!isPaused && !isCompleted && hasActiveGame && _isAiTurn) {
       _scheduleAiMove();
     }
   }
 
-  @override
-  void onResumed() {
-    if (vsAi && currentPlayer == 2 && !isCompleted) {
-      _scheduleAiMove();
-    }
-  }
+  bool get _isAiTurn => vsAi && currentPlayer == 2;
 
   @override
   Future<void> persistState() async {
@@ -208,18 +194,9 @@ class Connect4Controller extends TimedGameController {
     currentPlayer = saved['currentPlayer'] as int? ?? 1;
     vsAi = saved['vsAi'] as bool? ?? true;
     moveCount = saved['moveCount'] as int? ?? 0;
-    elapsedSeconds = saved['elapsedSeconds'] as int? ?? 0;
-    runeModeEnabled = saved['runeModeEnabled'] as bool? ?? false;
     winner = null;
     isDraw = false;
-    isPaused = false;
-    isCompleted = false;
     _sessionId++;
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+    restoreCommon(saved);
   }
 }

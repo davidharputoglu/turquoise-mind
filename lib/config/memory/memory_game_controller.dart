@@ -26,16 +26,13 @@ class MemoryController extends TimedGameController {
 
   int attempts = 0;
   bool _busy = false;
-  bool _disposed = false;
 
   int get totalPairs => pairCount;
   int get foundPairs => matched.length ~/ 2;
-  int get rowCount => (cards.length / columns).ceil();
 
   bool isFaceUp(int index) => flipped.contains(index) || matched.contains(index);
 
   Future<void> startNewGame(int pairs, {bool runeMode = false}) async {
-    stopTicker();
     pairCount = pairs;
     cards = [
       for (var i = 0; i < pairs; i++) ...[i, i],
@@ -44,15 +41,7 @@ class MemoryController extends TimedGameController {
     flipped = [];
     attempts = 0;
     _busy = false;
-    elapsedSeconds = 0;
-    finalScore = 0;
-    isPaused = false;
-    isCompleted = false;
-    runeModeEnabled = runeMode;
-    hasActiveGame = true;
-    startTicker();
-    await persistState();
-    notifyListeners();
+    await beginGame(runeMode: runeMode);
   }
 
   /// Retourne la carte d'index [index]. Deux cartes différentes
@@ -73,8 +62,7 @@ class MemoryController extends TimedGameController {
     final first = flipped[0];
     final second = flipped[1];
     if (cards[first] == cards[second]) {
-      matched.add(first);
-      matched.add(second);
+      matched.addAll([first, second]);
       flipped.clear();
       if (matched.length == cards.length) {
         finishGame(computeFinalScore());
@@ -88,7 +76,7 @@ class MemoryController extends TimedGameController {
     _busy = true;
     notifyListeners();
     Future<void>.delayed(mismatchDelay, () {
-      if (_disposed) return;
+      if (isDisposed) return;
       flipped.clear();
       _busy = false;
       notifyListeners();
@@ -125,25 +113,15 @@ class MemoryController extends TimedGameController {
   Future<void> restoreState(Map<String, dynamic> saved) async {
     final savedPairs = saved['pairCount'] as int;
     final savedCards = (saved['cards'] as List).cast<int>();
-    final savedMatched = (saved['matched'] as List).cast<int>();
     if (savedPairs < 1 || savedCards.length != savedPairs * 2) {
       throw const FormatException('Plateau de Memory invalide');
     }
     pairCount = savedPairs;
     cards = savedCards;
-    matched = savedMatched.toSet();
+    matched = (saved['matched'] as List).cast<int>().toSet();
     flipped = [];
     attempts = saved['attempts'] as int? ?? 0;
-    elapsedSeconds = saved['elapsedSeconds'] as int? ?? 0;
-    runeModeEnabled = saved['runeModeEnabled'] as bool? ?? false;
     _busy = false;
-    isPaused = false;
-    isCompleted = false;
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+    restoreCommon(saved);
   }
 }

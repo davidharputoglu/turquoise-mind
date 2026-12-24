@@ -5,7 +5,6 @@ import '../../config/hangman/hangman_game_controller.dart';
 import '../../config/localization/localization_manager.dart';
 import '../../config/rune_themes/rune_theme_manager.dart';
 import '../../widgets/game_common.dart';
-import '../../widgets/rune_watermark_background.dart';
 import '../common/timed_game_screen.dart';
 
 /// Point d'entrée du Pendu : bouton de démarrage, puis écran de jeu
@@ -56,46 +55,24 @@ class _HangmanPickerState extends State<_HangmanPicker> {
     final t = context.watch<LocalizationManager>().t;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(t('main_menu.hangman'))),
-      body: RuneWatermarkBackground(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.hasSavedGame)
-                    ResumeSavedGameSection(controller: widget.controller),
-                  Icon(
-                    Icons.text_fields,
-                    size: 64,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () =>
-                        widget.controller.startNewGame(runeMode: _runeMode),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                    ),
-                    child: Text(t('common.start')),
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    title: Text(t('common.rune_mode')),
-                    subtitle: Text(t('common.rune_mode_subtitle')),
-                    value: _runeMode,
-                    onChanged: (value) => setState(() => _runeMode = value),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return GamePickerPage(
+      titleKey: 'main_menu.hangman',
+      controller: widget.controller,
+      hasSavedGame: widget.hasSavedGame,
+      children: [
+        Icon(Icons.text_fields, size: 64, color: theme.colorScheme.primary),
+        const SizedBox(height: 16),
+        ElevatedButton(
+          onPressed: () => widget.controller.startNewGame(runeMode: _runeMode),
+          style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          child: Text(t('common.start')),
         ),
-      ),
+        const SizedBox(height: 8),
+        RuneModeSwitchTile(
+          value: _runeMode,
+          onChanged: (value) => setState(() => _runeMode = value),
+        ),
+      ],
     );
   }
 }
@@ -104,83 +81,32 @@ class _HangmanPlay extends StatelessWidget {
   final HangmanController controller;
   const _HangmanPlay({required this.controller});
 
-  Future<void> _onRestart(BuildContext context) async {
-    final confirmed = await confirmGameAbandon(context);
-    if (confirmed) await controller.abandonGame();
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocalizationManager>().t;
     final theme = Theme.of(context);
     final wrong = controller.wrongLetters;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t('main_menu.hangman')),
-        actions: [
-          IconButton(
-            icon: Icon(controller.isPaused ? Icons.play_arrow : Icons.pause),
-            onPressed: controller.togglePause,
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _onRestart(context),
-          ),
-        ],
+    return GamePlayPage(
+      titleKey: 'main_menu.hangman',
+      controller: controller,
+      info: Text(
+        t('hangman.attempts_left',
+            args: {'count': controller.remainingAttempts.toString()}),
+        style: TextStyle(color: theme.colorScheme.error),
       ),
-      body: RuneWatermarkBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.timer_outlined, size: 18),
-                            const SizedBox(width: 4),
-                            Text(formatGameDuration(controller.elapsedSeconds)),
-                          ],
-                        ),
-                        Text(
-                          t('hangman.attempts_left',
-                              args: {'count': controller.remainingAttempts.toString()}),
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
-                        if (controller.runeModeEnabled)
-                          Icon(Icons.auto_awesome,
-                              size: 18, color: theme.colorScheme.primary),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    if (controller.isPaused)
-                      GamePausedCard(controller: controller)
-                    else ...[
-                      _HangmanWord(controller: controller),
-                      const SizedBox(height: 16),
-                      Text(
-                        t('hangman.wrong_letters', args: {
-                          'letters': wrong.isEmpty ? t('hangman.no_wrong') : wrong.join(' '),
-                        }),
-                        style: theme.textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      _HangmanKeyboard(controller: controller),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
+      children: [
+        _HangmanWord(controller: controller),
+        const SizedBox(height: 16),
+        Text(
+          t('hangman.wrong_letters', args: {
+            'letters': wrong.isEmpty ? t('hangman.no_wrong') : wrong.join(' '),
+          }),
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
         ),
-      ),
+        const SizedBox(height: 16),
+        _HangmanKeyboard(controller: controller),
+      ],
     );
   }
 }

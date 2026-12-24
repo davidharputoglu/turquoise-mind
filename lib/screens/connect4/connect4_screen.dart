@@ -5,7 +5,6 @@ import '../../config/connect4/connect4_game_controller.dart';
 import '../../config/localization/localization_manager.dart';
 import '../../config/rune_themes/rune_theme_manager.dart';
 import '../../widgets/game_common.dart';
-import '../../widgets/rune_watermark_background.dart';
 import '../common/timed_game_screen.dart';
 
 const Color _playerOneColor = Color(0xFFE53935);
@@ -65,58 +64,49 @@ class _Connect4Picker extends StatefulWidget {
 class _Connect4PickerState extends State<_Connect4Picker> {
   bool _runeMode = false;
 
+  ElevatedButton _modeButton({
+    required IconData icon,
+    required String label,
+    required bool vsComputer,
+  }) {
+    return ElevatedButton.icon(
+      onPressed: () => widget.controller
+          .startNewGame(vsComputer: vsComputer, runeMode: _runeMode),
+      icon: Icon(icon),
+      label: Text(label),
+      style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocalizationManager>().t;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(t('main_menu.connect4'))),
-      body: RuneWatermarkBackground(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.hasSavedGame)
-                    ResumeSavedGameSection(controller: widget.controller),
-                  Text(t('connect4.choose_mode'), style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    onPressed: () => widget.controller
-                        .startNewGame(vsComputer: true, runeMode: _runeMode),
-                    icon: const Icon(Icons.smart_toy_outlined),
-                    label: Text(t('connect4.mode_vs_ai')),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton.icon(
-                    onPressed: () => widget.controller
-                        .startNewGame(vsComputer: false, runeMode: _runeMode),
-                    icon: const Icon(Icons.people_outline),
-                    label: Text(t('connect4.mode_two_players')),
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    title: Text(t('common.rune_mode')),
-                    subtitle: Text(t('common.rune_mode_subtitle')),
-                    value: _runeMode,
-                    onChanged: (value) => setState(() => _runeMode = value),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return GamePickerPage(
+      titleKey: 'main_menu.connect4',
+      controller: widget.controller,
+      hasSavedGame: widget.hasSavedGame,
+      children: [
+        Text(t('connect4.choose_mode'), style: theme.textTheme.titleLarge),
+        const SizedBox(height: 20),
+        _modeButton(
+          icon: Icons.smart_toy_outlined,
+          label: t('connect4.mode_vs_ai'),
+          vsComputer: true,
         ),
-      ),
+        const SizedBox(height: 10),
+        _modeButton(
+          icon: Icons.people_outline,
+          label: t('connect4.mode_two_players'),
+          vsComputer: false,
+        ),
+        const SizedBox(height: 8),
+        RuneModeSwitchTile(
+          value: _runeMode,
+          onChanged: (value) => setState(() => _runeMode = value),
+        ),
+      ],
     );
   }
 }
@@ -125,84 +115,32 @@ class _Connect4Play extends StatelessWidget {
   final Connect4Controller controller;
   const _Connect4Play({required this.controller});
 
-  Future<void> _onRestart(BuildContext context) async {
-    final confirmed = await confirmGameAbandon(context);
-    if (confirmed) await controller.abandonGame();
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocalizationManager>().t;
-    final theme = Theme.of(context);
     final currentName = _playerName(context, controller, controller.currentPlayer);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t('main_menu.connect4')),
-        actions: [
-          IconButton(
-            icon: Icon(controller.isPaused ? Icons.play_arrow : Icons.pause),
-            onPressed: controller.togglePause,
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _onRestart(context),
-          ),
-        ],
-      ),
-      body: RuneWatermarkBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.timer_outlined, size: 18),
-                            const SizedBox(width: 4),
-                            Text(formatGameDuration(controller.elapsedSeconds)),
-                          ],
-                        ),
-                        if (controller.runeModeEnabled)
-                          Icon(Icons.auto_awesome,
-                              size: 18, color: theme.colorScheme.primary),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (controller.isPaused)
-                      GamePausedCard(controller: controller)
-                    else ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _PlayerDot(
-                            color: controller.currentPlayer == 1
-                                ? _playerOneColor
-                                : _playerTwoColor,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            t('connect4.turn', args: {'player': currentName}),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _Connect4Board(controller: controller),
-                    ],
-                  ],
-                ),
-              ),
+    return GamePlayPage(
+      titleKey: 'main_menu.connect4',
+      controller: controller,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _PlayerDot(
+              color: controller.currentPlayer == 1
+                  ? _playerOneColor
+                  : _playerTwoColor,
             ),
-          ),
+            const SizedBox(width: 8),
+            Text(
+              t('connect4.turn', args: {'player': currentName}),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 12),
+        _Connect4Board(controller: controller),
+      ],
     );
   }
 }

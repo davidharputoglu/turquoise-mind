@@ -43,9 +43,15 @@ Tout fonctionne **hors ligne** et **en local** : aucun compte, aucun traceur, au
 |---|---|---|
 | **Sudoku** | ✅ Jouable | 4 niveaux (Facile → Expert), génération avec **solution unique garantie**, notes au crayon, annulation, mise en évidence des lignes/colonnes/blocs et des chiffres identiques, détection des erreurs en temps réel, pause, score |
 | **Mots Croisés** | ✅ Jouable | Grilles chargées depuis des fichiers JSON (3 grilles en français), liste d'indices, clavier physique (desktop) et clavier virtuel (Android), score |
+| **Taquin** | ✅ Jouable | Grilles 3×3 (facile) et 4×4 (difficile), mélange toujours résoluble, compteur de coups, pause, score (bonus de rapidité, pénalité par coup) |
+| **Memory** | ✅ Jouable | 6 paires (facile) ou 8 paires (moyen), 8 symboles de cartes, deux cartes retournées face visible un court instant, compteur d'essais, pause, score |
+| **4 en ligne** | ✅ Jouable | Grille 7×6, contre l'ordinateur ou à deux joueurs sur le même écran, détection des alignements de 4 (horizontal, vertical, diagonal), match nul, score |
+| **Pendu** | ✅ Jouable | 6 essais, mot tiré au hasard parmi 15 mots par langue (7 langues, clavier adapté à chaque alphabet dont l'arabe et le turc), lettres trouvées et lettres manquées affichées, pause, score |
 | **Mahjong** | 🚧 À venir | Écran « bientôt disponible » |
 
-Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et reprendre plus tard.
+Tous les jeux jouables proposent l'option **Style runique** : le score de la partie terminée compte alors pour le Highscore Runique et débloque les thèmes de runes.
+
+Les parties en cours sont **sauvegardées automatiquement** : on peut quitter et reprendre plus tard, jeu par jeu. Chaque jeu a son bouton « Reprendre la partie en cours », son minuteur, sa pause et son bouton « Rejouer ».
 
 ### Identité turcique
 
@@ -78,9 +84,11 @@ Microsoft Azure Translator · Google Cloud Translate · DeepL · Yandex Cloud ·
 
 - Le **Mahjong** n'est pas encore développé.
 - Les Mots Croisés n'ont des grilles qu'en **français** ; dans les autres langues, ces grilles sont proposées en repli. Le clavier virtuel ne couvre que A–Z.
-- Le **barème de score** est provisoire et sera recalibré quand tous les jeux auront leur propre scoring (les seuils de déblocage des thèmes de runes en dépendent).
+- Le **Pendu** n'a que 15 mots par langue, sans indices ni dessin de pendu.
+- L'ordinateur du **4 en ligne** est simple : il gagne s'il peut, bloque un alignement de 3, sinon joue au centre.
+- Les **barèmes de score** (bonus de rapidité, pénalités) sont provisoires et seront recalibrés quand tous les jeux seront en place (les seuils de déblocage des thèmes de runes en dépendent).
 - Testé pour l'instant **uniquement sous Linux (Fedora)**. Les builds Android et Windows n'ont pas encore été validés.
-- Pas de tests automatisés pour le moment.
+- Tests automatisés limités à la logique des 4 nouveaux jeux (`test/new_games_logic_test.dart`, 13 tests). Pas de tests d'interface.
 
 ## 🚀 Installation et lancement
 
@@ -126,12 +134,18 @@ lib/
 │   ├── translation/              # TranslationManager (fournisseurs de traduction)
 │   ├── rune_themes/              # progression, déblocage, highscore runique
 │   ├── sudoku/                   # contrôleur de partie Sudoku
-│   └── crossword/                # contrôleur de partie Mots Croisés
+│   ├── crossword/                # contrôleur de partie Mots Croisés
+│   ├── common/                   # base commune des jeux simples (minuteur, pause, sauvegarde, score)
+│   ├── taquin/                   # contrôleur de partie Taquin
+│   ├── memory/                   # contrôleur de partie Memory
+│   ├── connect4/                 # contrôleur de partie 4 en ligne (dont l'ordinateur)
+│   └── hangman/                  # contrôleur de partie Pendu
 ├── models/                       # modèles de données
-├── services/                     # solveur/générateur Sudoku, clients de traduction,
-│                                 # translittération en runes, stockage local
-├── screens/                      # main_menu, settings, legal, sudoku, crossword, mahjong
-└── widgets/                      # filigrane runique, drapeaux, séparateurs
+├── services/                     # solveur/générateur Sudoku, banque de mots du Pendu,
+│                                 # clients de traduction, translittération en runes, stockage local
+├── screens/                      # main_menu, settings, legal, sudoku, crossword, mahjong,
+│                                 # taquin, memory, connect4, hangman, common
+└── widgets/                      # filigrane runique, drapeaux, séparateurs, dialogues de jeu communes
 assets/
 ├── l10n/                         # fr, en, tr, es, pt, ar, it (.json)
 ├── crossword_levels/             # grilles de mots croisés (.json)
@@ -146,6 +160,10 @@ assets/
 ### Ajouter ou modifier une traduction
 
 Les textes sont dans `assets/l10n/<code>.json`, en sections imbriquées (`{"theme": {"dark": "Sombre"}}`), appelés dans le code par `t('theme.dark')`. Toute nouvelle clé doit exister **dans les 7 fichiers**. Une clé introuvable s'affiche telle quelle plutôt que de faire planter l'application.
+
+### Ajouter un mot au Pendu
+
+Les mots sont dans `lib/services/hangman/hangman_words.dart`, en majuscules, sans espaces ni accents. Chaque lettre du mot doit exister dans l'alphabet de sa langue (même fichier), sinon elle ne pourra pas être proposée au clavier.
 
 ### Ajouter une grille de mots croisés
 
@@ -171,11 +189,12 @@ Les mots s'écrivent en **majuscules, sans accents ni espaces**, et toute inters
 ## 🗺️ Feuille de route
 
 - [ ] Mahjong (formes de plateau, tuiles classiques / modernes / runiques)
+- [ ] Solitaire (Klondike) — textes déjà prêts dans les 7 langues
 - [ ] Effets sonores et musique
 - [ ] Davantage de grilles de mots croisés, dans les 7 langues
-- [ ] Autres jeux de réflexion (Memory, Pendu, Taquin, 4 en ligne…)
+- [ ] Davantage de mots pour le Pendu et un mode à indices
 - [ ] Export et validation Android / Windows
-- [ ] Recalibrage du barème de score
+- [ ] Recalibrage des barèmes de score
 
 ## 📚 Crédits et composants tiers
 
@@ -203,7 +222,7 @@ David HARPUTOGLU — kasparof57@gmail.com
 
 ## 🇬🇧 English summary
 
-**TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It currently features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave) and a **Crossword** mode (JSON-loaded grids, desktop keyboard + on-screen keyboard), with **Mahjong** coming soon.
+**TurquoiseMind** is a cross-platform puzzle game (Android, Windows, Linux) built with Flutter from a single codebase. It features a full **Sudoku** (4 difficulty levels, guaranteed unique solutions, pencil notes, undo, autosave), **Crossword** (JSON-loaded grids, desktop keyboard + on-screen keyboard), **Sliding Puzzle** (Taquin, 3×3 and 4×4), **Memory** (6 or 8 pairs), **4 in a row** (Connect Four, vs computer or two players) and **Hangman** (6 attempts, 15 words per language), with **Mahjong** coming soon. Every game has a timer, pause, auto-save/resume and a score that counts toward the Rune Highscore when rune style is on.
 
 Its identity draws on Turkic heritage: Old Turkic runes (Göktürk script), a configurable runic watermark, and **16 unlockable rune themes** based on the "16 Great Turkic Empires", each with its flag. The UI is available in **7 languages** (French, English, Turkish, Spanish, Portuguese, Italian, Arabic with RTL support) and 4 visual themes.
 

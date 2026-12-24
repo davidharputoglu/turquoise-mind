@@ -17,10 +17,16 @@ class TaquinController extends TimedGameController {
 
   int get tileCount => size * size;
   int get emptyIndex => tiles.indexOf(0);
-  bool get isSolved => _checkSolved();
+
+  bool get isSolved {
+    if (tiles.length != tileCount) return false;
+    for (var i = 0; i < tileCount - 1; i++) {
+      if (tiles[i] != i + 1) return false;
+    }
+    return tiles[tileCount - 1] == 0;
+  }
 
   Future<void> startNewGame(int newSize, {bool runeMode = false}) async {
-    stopTicker();
     size = newSize;
     tiles = List<int>.generate(tileCount, (i) => (i + 1) % tileCount);
     final random = Random();
@@ -28,15 +34,7 @@ class TaquinController extends TimedGameController {
       tiles.shuffle(random);
     } while (isSolved || !_isSolvable);
     moveCount = 0;
-    elapsedSeconds = 0;
-    finalScore = 0;
-    isPaused = false;
-    isCompleted = false;
-    runeModeEnabled = runeMode;
-    hasActiveGame = true;
-    startTicker();
-    await persistState();
-    notifyListeners();
+    await beginGame(runeMode: runeMode);
   }
 
   /// Déplace la tuile d'index [index] si elle est voisine de la case vide.
@@ -70,22 +68,12 @@ class TaquinController extends TimedGameController {
     return (base + timeBonus - penalty).clamp(0, 1 << 30).toInt();
   }
 
-  bool _checkSolved() {
-    if (tiles.length != tileCount) return false;
-    for (var i = 0; i < tileCount - 1; i++) {
-      if (tiles[i] != i + 1) return false;
-    }
-    return tiles[tileCount - 1] == 0;
-  }
-
   bool _isAdjacentToEmpty(int index) {
     final empty = emptyIndex;
     if (empty < 0) return false;
-    final r1 = index ~/ size;
-    final c1 = index % size;
-    final r2 = empty ~/ size;
-    final c2 = empty % size;
-    return (r1 - r2).abs() + (c1 - c2).abs() == 1;
+    final dr = (index ~/ size - empty ~/ size).abs();
+    final dc = (index % size - empty % size).abs();
+    return dr + dc == 1;
   }
 
   /// Une grille de Taquin est résoluble si le nombre d'inversions est
@@ -126,9 +114,6 @@ class TaquinController extends TimedGameController {
     size = savedSize;
     tiles = savedTiles;
     moveCount = saved['moveCount'] as int? ?? 0;
-    elapsedSeconds = saved['elapsedSeconds'] as int? ?? 0;
-    runeModeEnabled = saved['runeModeEnabled'] as bool? ?? false;
-    isPaused = false;
-    isCompleted = false;
+    restoreCommon(saved);
   }
 }
