@@ -4,10 +4,11 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/packaging/linux",
-  "directory_hash": "12f260d1403f30cc79f85ec74094c17e34addd427f6b931155a8cd00c1da69d4",
-  "file_count": 2,
+  "directory_hash": "5bfc73bf13380d84aa1b166e26f3142f7331bb26120d2631acf757702694d61f",
+  "file_count": 3,
   "file_hashes": {
-    "installer.sh": "b7838e4525126eeb",
+    "installer.sh": "7290c031f891c0fc",
+    "make-installer.sh": "42c296976880736a",
     "package.sh": "94b8c64f0f696c01"
   }
 }
@@ -21,7 +22,7 @@
 
 # 📁 linux
 
-> **Purpose:** Contains POSIX-style Bash scripts used to install and package the TurquoiseMind Flutter application for Linux (x86_64 and arm64) targets.
+> **Purpose:** Packaging and installer scripts for producing Linux distributables and a self-extracting universal installer for the TurquoiseMind application across x86_64 and ARM64 architectures.
 > 
 
 ![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
@@ -31,32 +32,43 @@
 
 - [Overview](#overview)
 - [All Files](#all-files)
+- [Dependencies](#dependencies)
 - [Architecture Notes](#architecture-notes)
 
 ---
 
 ## Overview
 
-This directory holds two root-level shell scripts that together provide the packaging and installation tooling for TurquoiseMind on Linux systems. The package.sh script takes a Flutter application bundle and produces Linux distributable formats; the installer.sh script is a POSIX-style Bash installer meant to deploy the produced Linux packages on x86_64 and arm64 systems. Both scripts are authored as Bash/sh files and are intended to be executed in a Linux environment.
+This directory contains the Linux-focused packaging and installer tooling for the TurquoiseMind application. At the root level there are three shell scripts: installer.sh (a single-file Linux installer that supports x86_64 and ARM64 and targets multiple distributions), make-installer.sh (builds a self-extracting universal Linux installer by collecting release artifacts for x86_64 and ARM64, a source archive, and an application icon, then packaging and concatenating a compressed payload onto a scripted installer header), and package.sh (packages a Flutter bundle of the TurquoiseMind application into multiple Linux distributable formats). Together these files provide the end-to-end steps to take built application artifacts and produce both distribution-specific packages and a single-file installer for delivery to users.
 
-There are no subdirectories under packaging/linux. The two scripts work in sequence in common workflows: package.sh prepares the distributable artifacts from a Flutter bundle, and installer.sh installs those artifacts on a target machine. This directory serves as the Linux-specific packaging and deployment layer within the broader packaging area of the repository, providing the concrete commands and steps necessary to produce and install Linux releases of the application.
+Within the larger system, this directory's role is to transform build outputs (Flutter bundles and release artifacts) into user-facing distributables for Linux platforms and to assemble a universal installer that can be run on supported architectures. The scripts are organized so that packaging of the Flutter bundle and generation of distributables is handled by package.sh, while make-installer.sh collects those distributables plus ancillary files (source archive, icon) and creates the self-extracting installer, and installer.sh is the runtime single-file installer that users execute. This modular separation allows CI or release automation to run the packaging step, then build the universal installer, and finally produce the single-file installer artifact for release.
 
 
 ### File Organization
 
-A flat layout with two executable shell scripts at the root of the directory. Each script has a single focused responsibility: package.sh handles packaging of a Flutter bundle into distributables, and installer.sh handles installation on Linux targets. Files are grouped by role (packaging vs installation) rather than by feature subdirectories.
+All scripts live at the directory root and focus on distinct steps in the Linux packaging pipeline: packaging the Flutter bundle (package.sh), assembling a self-extracting installer payload (make-installer.sh), and the single-file runtime installer (installer.sh). Keeping each script single-purpose makes it clear which step to run in CI or locally.
 
 ## 📂 All Files
 
 | File | Type |
 | --- | --- |
 | [installer.sh](./installer.sh.md) | 🐚 Shell |
+| [make-installer.sh](./make-installer.sh.md) | 🐚 Shell |
 | [package.sh](./package.sh.md) | 🐚 Shell |
+
+## Dependencies
+
+### External Dependencies
+
+| Dependency | Usage |
+| --- | --- |
+| `Flutter bundle (build artifact)` | package.sh consumes a Flutter bundle as input to create Linux distributable formats. |
+| `x86_64 and ARM64 release artifacts` | make-installer.sh collects these architecture-specific artifacts to include in the self-extracting installer payload. |
 
 ## Architecture Notes
 
-- Separation of concerns: packaging (package.sh) and installation (installer.sh) are implemented as distinct scripts to allow reuse of packaged artifacts across different deployment scenarios.
-- Scripts target POSIX-style shells to maximize compatibility across Linux distributions and architectures (x86_64 and arm64).
+- Separation of concerns: packaging (package.sh), assembler (make-installer.sh), and runtime installer (installer.sh) are distinct scripts to allow reuse in CI and manual workflows.
+- Installer strategy: a self-extracting payload is created by concatenating a compressed payload onto an installer header, enabling a single-file installer that contains multi-architecture artifacts.
 
 ---
 
